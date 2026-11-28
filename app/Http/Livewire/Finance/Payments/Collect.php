@@ -60,7 +60,7 @@ class Collect extends Component
         [, $term] = $this->selectedPeriod();
         $this->selectedTerms = $term ? [(string)$term->id] : [];
         $this->recalculateSelectedAmount();
-        $this->dispatchBrowserEvent('payment-form-opened');
+        $this->dispatch('payment-form-opened');
     }
 
     public function cancelPayment()

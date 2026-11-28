@@ -7,7 +7,6 @@ use App\Models\Invoice;
 use App\Models\Student;
 use Modules\Admin\Entities\Admin;
 use App\Models\AcademicSession;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Notifications\SchoolFeesPaymentCollectedSMS;
 use App\Charts\TermVsClassAverageChart;
 
@@ -26,6 +25,17 @@ use App\Exports\StatisticsExport;
 |
 */
 use Illuminate\Support\Facades\Hash;
+
+Route::middleware(['web'])->prefix('setup')->name('setup.')->group(function () {
+    Route::get('/license', [\App\Http\Controllers\LicenseController::class, 'show'])->name('license');
+    Route::post('/license', [\App\Http\Controllers\LicenseController::class, 'activate'])->name('license.activate');
+    Route::post('/license/verify', [\App\Http\Controllers\LicenseController::class, 'verify'])->name('license.verify');
+    Route::delete('/license', [\App\Http\Controllers\LicenseController::class, 'deactivate'])->name('license.deactivate');
+
+    // Accept the British spelling used in the setup instructions as an alias.
+    Route::get('/licence', [\App\Http\Controllers\LicenseController::class, 'show'])->name('licence');
+});
+
 Route::prefix('ajax')
    ->group(function() {
     Route::get('/section/{sectionId}/get-classes', 'AjaxController@getSectionClasses');

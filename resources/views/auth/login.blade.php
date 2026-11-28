@@ -11,7 +11,7 @@
         
     <x-jet-authentication-card>
         <x-slot name="logo">
-        <div class="text text-center"> <img src="{{asset('images/logo.jpg')}}" alt="" width="100" height="100"></div>
+        <div class="text text-center"> <img src="{{ asset('images/logo.png') }}" alt="Edunexa logo" width="100" height="100"></div>
         <h3 class="text-primary" style="text-align: center;">Login</h3>
         </x-slot>
 

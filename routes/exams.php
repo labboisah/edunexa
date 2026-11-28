@@ -1,5 +1,5 @@
 <?php
-Route::middleware(['auth', 'verified', 'password', 'permission:view-student-results'])
+Route::middleware(['auth', 'verified', 'password', 'permission:view-student-results', 'edunexa.module:academic-records-and-results'])
     ->namespace('Examination')
     ->name('exam.student-results.')
     ->prefix('exam/student-results')

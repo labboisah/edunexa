@@ -333,7 +333,7 @@ class SanitaryMaterialReadinessTest extends TestCase
         $this->assertEquals(1, SanitaryUsage::count());
     }
 
-    public function monitoringRoles(): array
+    public static function monitoringRoles(): array
     {
         return [['head', false], ['mentor', false], ['head', true], ['mentor', true]];
     }
@@ -387,7 +387,7 @@ class SanitaryMaterialReadinessTest extends TestCase
         }
     }
 
-    public function excludedSuperAdminRoles(): array
+    public static function excludedSuperAdminRoles(): array
     {
         return [
             ['superadmin', []],

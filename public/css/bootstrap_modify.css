@@ -1,17 +1,17 @@
 /* FAYIS Bootstrap 4 overrides — aligned with account-sidebar.css */
 :root {
-  --portal-dark:#245b49;
-  --portal-darker:#173f33;
-  --portal-green:#28785d;
-  --portal-green-hover:#1f654e;
-  --portal-soft:#e9f5ef;
-  --portal-bg:#f6f8f7;
-  --portal-border:#e5ebe8;
-  --portal-text:#17372c;
-  --portal-muted:#708079;
-  --portal-accent:#d7923b;
+  --portal-dark:#0B63CE;
+  --portal-darker:#094ea6;
+  --portal-green:#28A745;
+  --portal-green-hover:#1f8f3c;
+  --portal-soft:#edf6ff;
+  --portal-bg:#f6f9fc;
+  --portal-border:#dfeaf7;
+  --portal-text:#17324a;
+  --portal-muted:#5d7388;
+  --portal-accent:#FFC107;
   --portal-danger:#b94747;
-  --portal-shadow:0 5px 18px rgba(20,55,44,.07);
+  --portal-shadow:0 5px 18px rgba(11,99,206,.08);
 }
 
 body { background-color:var(--portal-bg); color:var(--portal-text); }

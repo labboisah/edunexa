@@ -1,4 +1,4 @@
-:root { --portal-dark:#245b49; --portal-darker:#173f33; --portal-green:#28785d; --portal-bg:#f6f8f7; --portal-border:#e5ebe8; }
+:root { --portal-dark:#0B63CE; --portal-darker:#094ea6; --portal-green:#28A745; --portal-bg:#f6f9fc; --portal-border:#dfeaf7; }
 body.account-layout { min-height:100vh; margin:0; overflow-x:hidden; background:var(--portal-bg)!important; color:#17372c; }
 .account-layout .page-watermark { display:none; }
 .portal-mobile-bar { position:sticky; top:0; z-index:1030; height:64px; padding:0 16px; display:flex; align-items:center; gap:12px; background:#fff; border-bottom:1px solid var(--portal-border); box-shadow:0 2px 12px rgba(8,43,33,.06); }

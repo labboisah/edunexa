@@ -7,8 +7,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-use NotificationChannels\Nigeriabulksms\NigeriabulksmsChannel;
-use NotificationChannels\Nigeriabulksms\NigeriabulksmsMessage;
+use App\Channels\NigeriabulksmsChannel;
+use App\Channels\NigeriabulksmsMessage;
 
 class SchoolFeesPaymentCollectedSMS extends Notification
 {

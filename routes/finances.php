@@ -7,7 +7,7 @@ Route::middleware(['auth', 'verified', 'password', \App\Http\Middleware\Sanitary
         Route::view('/usage', 'finance.livewire-page', ['title' => 'Sanitary Material - Usage', 'component' => 'finance.sanitary.usage'])->name('usage');
     });
 
-Route::middleware(['auth', 'verified', 'password', 'finance'])->prefix('/finance')->namespace('Finance')->name('finance.')->group(function () {
+Route::middleware(['auth', 'verified', 'password', 'finance', 'edunexa.module:finance-and-fees'])->prefix('/finance')->namespace('Finance')->name('finance.')->group(function () {
     Route::view('/fee-settings', 'finance.livewire-page', ['title'=>'Fees Setting','component'=>'finance.fee-settings'])->middleware('permission:manage-fees')->name('fee-settings');
     Route::view('/activity-report', 'finance.livewire-page', ['title'=>'Finance Reports','component'=>'finance.reports'])->middleware('permission:manage-payments')->name('activity-report');
     

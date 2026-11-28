@@ -24,7 +24,8 @@ class FinanceOfficerMiddleware
         $financePermissions = ['manage-inventory', 'manage-payments', 'manage-sales', 'manage-rents'];
         $hasFinancePermission = $user && (method_exists($user, 'hasAnyPermission')
             ? $user->hasAnyPermission($financePermissions)
-            : collect($financePermissions)->contains(fn ($permission) => $user->hasPermission($permission)));
+            : method_exists($user, 'hasPermission')
+                && collect($financePermissions)->contains(fn ($permission) => $user->hasPermission($permission)));
         $hasFinanceRole = $user && (method_exists($user, 'hasAnyAccessRole')
             ? $user->hasAnyAccessRole($allowedRoles)
             : in_array($user->role, $allowedRoles, true));

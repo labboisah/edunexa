@@ -4,7 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 
 class BaseModel extends Model
 {
@@ -17,7 +20,9 @@ class BaseModel extends Model
 
     public function generateQRCode($data, $size = 250)
     {
-        return QrCode::size($size)->generate($data);
+        $renderer = new ImageRenderer(new RendererStyle($size), new SvgImageBackEnd());
+
+        return (new Writer($renderer))->writeString($data);
     }
 
     public function currentSessionTerm()

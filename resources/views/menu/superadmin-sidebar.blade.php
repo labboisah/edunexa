@@ -1,10 +1,10 @@
 <div class="sa-mobile-bar">
     <button type="button" class="sa-menu-button" aria-label="Open navigation" onclick="document.body.classList.toggle('sa-sidebar-open')"><i class="fas fa-bars"></i></button>
-    <a href="{{ route('dashboard') }}"><img src="{{ asset('images/logo.jpg') }}" alt="FAYIS"><strong>FAYIS</strong></a>
+    <a href="{{ route('dashboard') }}"><img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}"><strong>{{ config('app.name') }}</strong></a>
 </div>
 <button class="sa-sidebar-overlay" aria-label="Close navigation" onclick="document.body.classList.remove('sa-sidebar-open')"></button>
 <aside class="sa-sidebar" aria-label="Super administrator navigation">
-    <a class="sa-brand" href="{{ route('dashboard') }}"><img src="{{ asset('images/logo.jpg') }}" alt="FAYIS logo"><span><strong>FAYIS</strong><small>Super Admin</small></span></a>
+    <a class="sa-brand" href="{{ route('dashboard') }}"><img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }} logo"><span><strong>{{ config('app.name') }}</strong><small>Super Admin</small></span></a>
     <nav>
         <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
         <a class="{{ request()->routeIs('configuration.users.*') ? 'active' : '' }}" href="{{ route('configuration.users.index') }}"><i class="fas fa-user-cog"></i><span>User Management</span></a>

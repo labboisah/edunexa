@@ -168,7 +168,7 @@ class AdmissionStudentsTest extends TestCase
         $this->assertEquals(1, DB::table($table)->count());
     }
 
-    public function dependentEnrolmentRecords(): array
+    public static function dependentEnrolmentRecords(): array
     {
         return [
             ['payments', 'section_class_student_id'],
@@ -215,7 +215,7 @@ class AdmissionStudentsTest extends TestCase
         $this->assertDatabaseHas('section_class_students', ['id' => 2]);
     }
 
-    public function promotionDeletionCases(): array
+    public static function promotionDeletionCases(): array
     {
         return [[false], [true]];
     }

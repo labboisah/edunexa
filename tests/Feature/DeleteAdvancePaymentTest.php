@@ -100,7 +100,7 @@ class DeleteAdvancePaymentTest extends TestCase
         $this->assertEquals(75, Payment::sum('amount'));
     }
 
-    public function appliedStatuses(): array
+    public static function appliedStatuses(): array
     {
         return [['Partially Applied', 100], ['Applied', 50]];
     }

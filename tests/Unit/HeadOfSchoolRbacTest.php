@@ -37,7 +37,7 @@ class HeadOfSchoolRbacTest extends TestCase
         $this->assertSame('ok', $response->getContent());
     }
 
-    public function permissionMiddlewareProvider()
+    public static function permissionMiddlewareProvider()
     {
         return [
             'inventory' => [FinanceOfficerMiddleware::class, 'manage-inventory'],

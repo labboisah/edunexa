@@ -5,38 +5,35 @@
     "keywords": ["framework", "laravel"],
     "license": "MIT",
     "require": {
-        "php": "^7.3|^8.0",
-        "consoletvs/charts": "6.*",
-        "davejamesmiller/laravel-breadcrumbs": "5.x",
-        "doctrine/dbal": "^2.12",
+        "php": "^8.2",
+        "bacon/bacon-qr-code": "^3.0",
+        "consoletvs/charts": "^6.9",
+        "diglactic/laravel-breadcrumbs": "^10.0",
         "dompdf/dompdf": "^2.0",
         "edwardmuss/flutterwave-laravel": "^1.0",
-        "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",
         "interswitch/laravel-interswitch": "^1.1",
-        "laravel/framework": "^8.65",
-        "laravel/jetstream": "^2.4",
-        "laravel/sanctum": "^2.11",
-        "laravel/tinker": "^2.5",
-        "laravel/ui": "^3.4",
-        "livewire/livewire": "^2.5",
+        "kernelbridge/licensing-client-laravel": "1.2",
+        "laravel/framework": "^12.0",
+        "laravel/jetstream": "^5.0",
+        "laravel/sanctum": "^4.0",
+        "laravel/tinker": "^2.10",
+        "laravel/ui": "^4.0",
+        "livewire/livewire": "^3.8",
         "maatwebsite/excel": "^3.1",
-        "nwidart/laravel-modules": "^8.6",
-        "ossycodes/nigeriabulksms": "^2.2",
-        "realrashid/sweet-alert": "^4.1",
-        "simplesoftwareio/simple-qrcode": "^4.2",
-        "spatie/laravel-backup": "^6.16",
-        "spatie/laravel-responsecache": "^6.6",
-        "yajra/laravel-datatables": "1.5",
-        "yajra/laravel-datatables-oracle": "~9.0"
+        "nwidart/laravel-modules": "^12.0",
+        "ossycodes/nigeriabulksms-php": "^1.0",
+        "realrashid/sweet-alert": "^8.0",
+        "spatie/laravel-backup": "^10.0",
+        "yajra/laravel-datatables-oracle": "^12.0"
     },
     "require-dev": {
-        "facade/ignition": "^2.5",
+        "spatie/laravel-ignition": "^2.9",
         "fakerphp/faker": "^1.9.1",
         "laravel/sail": "^1.0.1",
         "mockery/mockery": "^1.4.4",
-        "nunomaduro/collision": "^5.10",
-        "phpunit/phpunit": "^9.5.10"
+        "nunomaduro/collision": "^8.8",
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         
@@ -47,7 +44,7 @@
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\": "Modules/"
         },
-        "Files": [
+        "files": [
             "app/Helper/Helper.php"
         ]
     },
@@ -84,8 +81,17 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true
+        }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": {
+        "kernelbridge": {
+            "type": "path",
+            "url": "../kernelbridge/packages/kernelbridge/licensing-client-laravel"
+        }
+    }
 }

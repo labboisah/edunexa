@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PsychomotorAndAffectiveTraitTableSeeder::class);
         $this->call(SectionAccessment::class);
         $this->call(GradeRemarkTableSeeder::class);
+        $this->call(CommercialModulesTableSeeder::class);
         AdmissionLetter::firstOrCreate([]);
 
         foreach(SectionClass::all() as $sectionClass){
