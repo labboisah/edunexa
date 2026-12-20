@@ -46,6 +46,11 @@ class SectionClass extends BaseModel
         return $this->hasMany(SectionClassSubject::class);
     }
 
+    public function vocationalSkills()
+    {
+        return $this->hasMany(VocationalClassSkill::class);
+    }
+
     public function sectionClassTeachers()
     {
         return $this->hasMany(SectionClassTeacher::class);

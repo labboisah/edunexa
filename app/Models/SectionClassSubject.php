@@ -38,6 +38,11 @@ class SectionClassSubject extends BaseModel
     {
         return $this->belongsTo(SectionClass::class);
     }
+
+    public function vocationalClassSkills()
+    {
+        return $this->hasMany(VocationalClassSkill::class);
+    }
     public function currentExam()
     {
         return $this->sectionClass->sectionClassTermlyExams->where('academic_session_term_id',$this->currentSessionTerm()->id)->first();

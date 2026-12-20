@@ -115,6 +115,18 @@ Route::middleware(['auth:sanctum', 'verified'])
 
 Route::middleware(['auth:sanctum', 'verified', 'password'])
 ->group(function (){
+    Route::get('/vocational', 'VocationalController@index')->middleware('permission:manage-subjects,manage-sections,manage-assessments,manage-scores,manage-school-results')->name('vocational.index');
+    Route::post('/vocational/skills', 'VocationalController@storeSkill')->middleware('permission:manage-subjects')->name('vocational.skills.store');
+    Route::post('/vocational/classes/{classId}/skills', 'VocationalController@assignSkill')->middleware('permission:manage-subjects')->name('vocational.classes.skills.store');
+    Route::post('/vocational/student-choices/{enrolmentId}', 'VocationalController@chooseSkill')->middleware('permission:manage-students,manage-sections')->name('vocational.student-choice.store');
+    Route::post('/vocational/programmes', 'VocationalController@storeProgramme')->middleware('permission:manage-subjects')->name('vocational.programmes.store');
+    Route::post('/vocational/programmes/{programmeId}/classes', 'VocationalController@assignProgrammeClass')->middleware('permission:manage-subjects')->name('vocational.programmes.classes.store');
+    Route::post('/vocational/programmes/{programmeId}/class-skills', 'VocationalController@assignProgrammeClassSkill')->middleware('permission:manage-subjects')->name('vocational.programmes.class-skills.store');
+    Route::post('/vocational/programmes/{programmeId}/teachers', 'VocationalController@assignProgrammeTeacher')->middleware('permission:manage-subjects')->name('vocational.programmes.teachers.store');
+    Route::post('/vocational/enrolments', 'VocationalController@enrolStudent')->middleware('permission:manage-students,manage-sections')->name('vocational.enrolments.store');
+    Route::post('/vocational/assessments', 'VocationalController@assessSkill')->middleware('permission:manage-assessments,manage-scores,manage-school-results')->name('vocational.assessments.store');
+    Route::get('/vocational/assessments/{assessmentId}/evidence', 'VocationalController@downloadEvidence')->middleware('permission:manage-assessments,manage-scores,manage-school-results,view-student-results')->name('vocational.assessments.evidence');
+
     Route::get('/admin/manage/{resource}', function ($resource) {
         abort_unless(in_array($resource, ['calendar','teachers','sections','subjects','classes','grading-scales','remark-scales','comments'], true), 404);
         return view('admin.livewire-resource', compact('resource'));

@@ -34,13 +34,14 @@
             @if($user->hasPermission('manage-material-collection'))<a class="{{ request()->routeIs('admin.material.index') ? 'active' : '' }}" href="{{ route('admin.material.index') }}"><i class="fas fa-box-open"></i><span>Material Collection</span></a>@endif
             @if($user->hasPermission('manage-material-collection'))<a class="{{ request()->routeIs('admin.material.records.*') ? 'active' : '' }}" href="{{ route('admin.material.records.index') }}"><i class="fas fa-clipboard-check"></i><span>Collection Records</span></a>@endif
 
-            @if($user->hasPermission('manage-calendar') || $user->hasPermission('manage-teachers') || $user->hasPermission('manage-sections') || $user->hasPermission('manage-subjects') || $user->hasPermission('manage-classes'))
+            @if($user->hasPermission('manage-calendar') || $user->hasPermission('manage-teachers') || $user->hasPermission('manage-sections') || $user->hasPermission('manage-subjects') || $user->hasPermission('manage-classes') || $user->hasPermission('manage-assessments') || $user->hasPermission('manage-scores') || $user->hasPermission('manage-school-results'))
                 <div class="portal-nav-title">Academics</div>
                 <details><summary><span><i class="fas fa-graduation-cap"></i> Academics</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
                 @if($user->hasPermission('manage-calendar'))<a href="{{ route('admin.livewire.resource','calendar') }}"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a>@endif
                 @if($user->hasPermission('manage-teachers'))<a href="{{ route('admin.livewire.resource','teachers') }}"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a>@endif
                 @if($user->hasPermission('manage-sections'))<a href="{{ route('admin.livewire.resource','sections') }}"><i class="fas fa-layer-group"></i><span>Sections</span></a>@endif
                 @if($user->hasPermission('manage-subjects'))<a href="{{ route('admin.livewire.resource','subjects') }}"><i class="fas fa-book"></i><span>Subjects</span></a>@endif
+                @if($user->hasAnyPermission('manage-subjects', 'manage-sections', 'manage-assessments', 'manage-scores', 'manage-school-results'))<a href="{{ route('vocational.index') }}"><i class="fas fa-hammer"></i><span>Vocational Learning</span></a>@endif
                 @if($user->hasPermission('manage-classes'))<a href="{{ route('admin.livewire.resource','classes') }}"><i class="fas fa-school"></i><span>Classes</span></a>@endif
                 </div></details>
             @endif

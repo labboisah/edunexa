@@ -42,8 +42,27 @@ class SectionClassStudent extends BaseModel
         return $this->belongsTo(Student::class);
     }
 
+    public function vocationalSkillChoice()
+    {
+        return $this->hasOne(SectionClassStudentVocationalSkill::class);
+    }
+
     public function ensureHasAllAcademicSessionTerm($uploadId) {
         $studentCurrentTermResults = [];
+
+        // Vocational options share the ordinary subject assessment workflow, but
+        // only students registered for one of that subject's class skills receive
+        // a result row for the vocational subject.
+        $upload = SubjectTeacherTermlyUpload::with('sectionClassSubjectTeacher.sectionClassSubject.vocationalClassSkills')
+            ->find($uploadId);
+        $classSkills = optional(optional(optional($upload)->sectionClassSubjectTeacher)->sectionClassSubject)
+            ->vocationalClassSkills;
+        if ($classSkills && $classSkills->isNotEmpty()) {
+            $choice = $this->vocationalSkillChoice()->first();
+            if (!$choice || !$classSkills->contains('id', $choice->vocational_class_skill_id)) {
+                return $studentCurrentTermResults;
+            }
+        }
         
         $academicSessionTerms = $this->currentSession()->academicSessionTerms;
         
