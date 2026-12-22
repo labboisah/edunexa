@@ -13,7 +13,7 @@
         "edwardmuss/flutterwave-laravel": "^1.0",
         "guzzlehttp/guzzle": "^7.0.1",
         "interswitch/laravel-interswitch": "^1.1",
-        "kernelbridge/licensing-client-laravel": "1.2",
+        "kernelbridge/licensing-client-laravel": "dev-laravel-package as 1.2.3",
         "laravel/framework": "^12.0",
         "laravel/jetstream": "^5.0",
         "laravel/sanctum": "^4.0",
@@ -90,8 +90,9 @@
     "prefer-stable": true,
     "repositories": {
         "kernelbridge": {
-            "type": "path",
-            "url": "../kernelbridge/packages/kernelbridge/licensing-client-laravel"
+            "type": "vcs",
+            "url": "https://github.com/labboisah/kernelbridge-license.git",
+            "only-branches": ["laravel-package"]
         }
     }
 }

@@ -18,8 +18,8 @@ class CreateVocationalLearningTables extends Migration
 
         Schema::create('vocational_programme_teachers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vocational_programme_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('teacher_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('vocational_programme_id')->constrained('vocational_programmes', 'id', 'voc_prog_teacher_programme_fk')->cascadeOnDelete();
+            $table->foreignId('teacher_id')->constrained('teachers', 'id', 'voc_prog_teacher_teacher_fk')->cascadeOnDelete();
             $table->timestamps();
             $table->unique(['vocational_programme_id', 'teacher_id'], 'voc_programme_teacher_unique');
         });
@@ -35,8 +35,8 @@ class CreateVocationalLearningTables extends Migration
 
         Schema::create('vocational_programme_classes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vocational_programme_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('section_class_id')->constrained('section_classes')->cascadeOnDelete();
+            $table->foreignId('vocational_programme_id')->constrained('vocational_programmes', 'id', 'voc_prog_class_programme_fk')->cascadeOnDelete();
+            $table->foreignId('section_class_id')->constrained('section_classes', 'id', 'voc_prog_class_section_class_fk')->cascadeOnDelete();
             $table->unsignedInteger('sequence')->nullable();
             $table->timestamps();
             $table->unique(['vocational_programme_id', 'section_class_id'], 'voc_programme_class_unique');
@@ -44,17 +44,17 @@ class CreateVocationalLearningTables extends Migration
 
         Schema::create('vocational_class_skills', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('section_class_id')->constrained('section_classes')->cascadeOnDelete();
-            $table->foreignId('vocational_skill_id')->constrained()->restrictOnDelete();
-            $table->foreignId('section_class_subject_id')->nullable()->constrained('section_class_subjects')->nullOnDelete();
+            $table->foreignId('section_class_id')->constrained('section_classes', 'id', 'voc_class_skill_section_class_fk')->cascadeOnDelete();
+            $table->foreignId('vocational_skill_id')->constrained('vocational_skills', 'id', 'voc_class_skill_skill_fk')->restrictOnDelete();
+            $table->foreignId('section_class_subject_id')->nullable()->constrained('section_class_subjects', 'id', 'voc_class_skill_subject_fk')->nullOnDelete();
             $table->timestamps();
             $table->unique(['section_class_id', 'vocational_skill_id'], 'voc_class_skill_unique');
         });
 
         Schema::create('vocational_programme_class_skills', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vocational_programme_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('section_class_id')->constrained('section_classes')->cascadeOnDelete();
+            $table->foreignId('vocational_programme_id')->constrained('vocational_programmes', 'id', 'voc_prog_skill_programme_fk')->cascadeOnDelete();
+            $table->foreignId('section_class_id')->constrained('section_classes', 'id', 'voc_prog_skill_section_class_fk')->cascadeOnDelete();
             $table->unsignedBigInteger('vocational_class_skill_id');
             $table->foreign('vocational_class_skill_id', 'voc_program_class_skill_fk')
                 ->references('id')->on('vocational_class_skills')->restrictOnDelete();
@@ -70,18 +70,18 @@ class CreateVocationalLearningTables extends Migration
             $table->unsignedBigInteger('vocational_class_skill_id');
             $table->foreign('vocational_class_skill_id', 'student_voc_skill_assignment_fk')
                 ->references('id')->on('vocational_class_skills')->restrictOnDelete();
-            $table->foreignId('registered_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('registered_by')->nullable()->constrained('users', 'id', 'voc_student_skill_registered_by_fk')->nullOnDelete();
             $table->timestamps();
             $table->unique('section_class_student_id', 'one_vocational_choice_per_class_enrolment');
         });
 
         Schema::create('vocational_enrolments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('vocational_programme_id')->constrained()->restrictOnDelete();
-            $table->foreignId('section_class_id')->constrained('section_classes')->restrictOnDelete();
-            $table->foreignId('academic_session_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('placed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('student_id')->constrained('students', 'id', 'voc_enrolment_student_fk')->cascadeOnDelete();
+            $table->foreignId('vocational_programme_id')->constrained('vocational_programmes', 'id', 'voc_enrolment_programme_fk')->restrictOnDelete();
+            $table->foreignId('section_class_id')->constrained('section_classes', 'id', 'voc_enrolment_section_class_fk')->restrictOnDelete();
+            $table->foreignId('academic_session_id')->nullable()->constrained('academic_sessions', 'id', 'voc_enrolment_session_fk')->nullOnDelete();
+            $table->foreignId('placed_by')->nullable()->constrained('users', 'id', 'voc_enrolment_placed_by_fk')->nullOnDelete();
             $table->string('placement_basis')->nullable();
             $table->text('placement_notes')->nullable();
             $table->string('status')->default('Active');
@@ -91,10 +91,10 @@ class CreateVocationalLearningTables extends Migration
 
         Schema::create('vocational_skill_assessments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vocational_skill_id')->constrained()->restrictOnDelete();
-            $table->foreignId('section_class_student_id')->nullable()->constrained('section_class_students')->cascadeOnDelete();
-            $table->foreignId('vocational_enrolment_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->foreignId('assessed_by')->constrained('users')->restrictOnDelete();
+            $table->foreignId('vocational_skill_id')->constrained('vocational_skills', 'id', 'voc_assessment_skill_fk')->restrictOnDelete();
+            $table->foreignId('section_class_student_id')->nullable()->constrained('section_class_students', 'id', 'voc_assessment_enrolment_fk')->cascadeOnDelete();
+            $table->foreignId('vocational_enrolment_id')->nullable()->constrained('vocational_enrolments', 'id', 'voc_assessment_programme_enrolment_fk')->cascadeOnDelete();
+            $table->foreignId('assessed_by')->constrained('users', 'id', 'voc_assessment_assessed_by_fk')->restrictOnDelete();
             $table->date('assessed_at');
             $table->string('outcome', 50);
             $table->text('rubric')->nullable();

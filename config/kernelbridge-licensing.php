@@ -1,7 +1,14 @@
 <?php
 
 return [
-    'api_url' => env('KERNELBRIDGE_API_URL', 'https://kernelbridge.com/api/v1'),
+    'deployment' => [
+        // EduNexa is directly installed and activates with its own KernelBridge key.
+        // Do not use MediSphere's platform-account activation exchange here.
+        'mode' => env('KERNELBRIDGE_DEPLOYMENT_MODE', 'client'),
+        'allow_local_fallback' => (bool) env('KERNELBRIDGE_ALLOW_LOCAL_FALLBACK', false),
+        'strict_profile' => (bool) env('KERNELBRIDGE_STRICT_DEPLOYMENT_PROFILE', true),
+    ],
+    'api_url' => env('KERNELBRIDGE_API_URL', 'https://kernelbridge.ng/api/v1'),
     'product_code' => env('KERNELBRIDGE_PRODUCT_CODE'),
     'api_token' => env('KERNELBRIDGE_API_TOKEN'),
     'timeout_seconds' => (int) env('KERNELBRIDGE_API_TIMEOUT', 10),

@@ -74,8 +74,13 @@ Route::prefix('payment')->name('payment.')
 
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('welcome', ['welcome' => app(\App\Http\Controllers\WelcomePageController::class)->content()]);
 })->name('welcome');
+
+Route::middleware(['auth:sanctum', 'verified', 'password'])->prefix('admin/welcome-page')->name('welcome.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\WelcomePageController::class, 'edit'])->middleware('admin')->name('edit');
+    Route::post('/', [\App\Http\Controllers\WelcomePageController::class, 'update'])->middleware('admin')->name('update');
+});
 
 Route::get('/download/data', function () {
     $fileName = 'data.xlsx';

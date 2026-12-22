@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ filemtime(public_path('css/welcome.css')) }}">
-</head><body>
+</head><body style="--green: {{ $welcome['brand_color'] }}; --gold: {{ $welcome['accent_color'] }}">
 <header class="site-header"><nav class="navbar navbar-expand-lg navbar-light container" aria-label="Main navigation">
   <a class="navbar-brand" href="#home"><img src="{{ asset('images/welcome-logo.png') }}" alt="Edunexa"></a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#siteNavigation" aria-controls="siteNavigation" aria-expanded="false" aria-label="Toggle navigation"><i class="fas fa-bars"></i></button>
@@ -16,8 +16,8 @@
   </ul></div>
 </nav></header>
 <main>
-  <section class="hero" id="home"><div class="hero-image" role="img" aria-label="School management software dashboard"></div><div class="hero-shade"></div>
-    <div class="container hero-content"><div class="hero-copy"><span class="eyebrow"><i class="fas fa-star"></i> Built for modern education teams</span><h1>Run your school smarter.<br><span>From admission to graduation.</span></h1><p>Edunexa is the all-in-one school management software built to simplify administration, strengthen communication, and drive better academic outcomes across your institution.</p><div class="hero-actions"><a class="btn btn-brand btn-lg" href="#contact">Request a demo</a><a class="btn btn-hero-outline btn-lg" href="{{ route('login') }}"><i class="fas fa-chart-line mr-2"></i>Access portal</a></div></div></div>
+  <section class="hero" id="home"><div class="hero-image" role="img" aria-label="School management software dashboard" style="background-image:url('{{ asset($welcome['hero_image']) }}')"></div><div class="hero-shade"></div>
+    <div class="container hero-content"><div class="hero-copy"><span class="eyebrow"><i class="fas fa-star"></i> {{ $welcome['eyebrow'] }}</span><h1>{{ $welcome['hero_title'] }}<br><span>{{ $welcome['hero_subtitle'] }}</span></h1><p>{{ $welcome['hero_body'] }}</p><div class="hero-actions"><a class="btn btn-brand btn-lg" href="#contact">{{ $welcome['primary_button'] }}</a><a class="btn btn-hero-outline btn-lg" href="{{ route('login') }}"><i class="fas fa-chart-line mr-2"></i>Access portal</a></div></div></div>
     <a class="scroll-cue" href="#about" aria-label="Continue to about section"><span>Discover the platform</span><i class="fas fa-chevron-down"></i></a>
   </section>
   <section class="trust-strip" aria-label="Platform strengths"><div class="container trust-grid">
@@ -25,7 +25,7 @@
   </div></section> 
   <section class="section-space" id="about"><div class="containers"><div class="row align-items-center">
     <div class="col-lg-7 mb-4 mb-lg-0"><div class="image-composition"><img src="{{ asset('images/serve.png') }}" alt="Edunexa platform overview"><div class="image-note"><i class="fas fa-seedling"></i><strong>Designed for smarter institutions</strong><span>One platform for every academic process</span></div></div></div>
-    <div class="col-lg-4"><span class="section-kicker">Who we serve</span><h2>Powering every part of the learning journey.</h2><p class="lead-copy">From admissions and class management to finance, assessments, and parent communication, Edunexa helps education leaders operate with clarity, consistency, and confidence.</p><div class="value-list">
+    <div class="col-lg-4"><span class="section-kicker">Who we serve</span><h2>{{ $welcome['about_title'] }}</h2><p class="lead-copy">{{ $welcome['about_body'] }}</p><div class="value-list">
       <div><span><i class="fas fa-graduation-cap"></i></span><p><strong>Academic excellence</strong>Monitor teaching, assessment, and performance across every class and level.</p></div><div><span><i class="fas fa-compass"></i></span><p><strong>Streamlined operations</strong>Coordinate staff, students, schedules, and school processes from one dashboard.</p></div><div><span><i class="fas fa-lightbulb"></i></span><p><strong>Better decisions</strong>Use real-time insights to improve planning, reporting, and strategic growth.</p></div>
     </div></div>
   </div></div></section>
