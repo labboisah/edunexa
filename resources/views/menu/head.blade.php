@@ -39,10 +39,10 @@
     </a>
     <div class="dropdown-content">
         <a href=""><i class="fas fa-clock"></i>Academic Terms</a>
-        <a href="{{route('administration.user.index')}}"><i class="fas fa-user-tie"></i> Administrators</a>
+        <a href="{{route('configuration.users.index')}}"><i class="fas fa-user-tie"></i> Administrators</a>
         <a href="{{route('administration.session.index')}}"><i class="fas fa-calendar"></i> Academic Calendars</a>
         <a href="{{route('administration.teacher.index')}}"><i class="fas fa-chalkboard-teacher"></i> Teachers</a>
-        <a href="{{route('administration.staff.index')}}"><i class="fas fa-chalkboard-teacher"></i> Other Staff</a>
+        <a href="{{route('configuration.users.index')}}"><i class="fas fa-chalkboard-teacher"></i> Other Staff</a>
         <a href="{{route('administration.card.index')}}"><i class="fas fa-id-card"></i> ID Card Requests</a>
     </div>  
 </li>

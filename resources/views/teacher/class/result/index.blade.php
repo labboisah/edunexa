@@ -24,7 +24,7 @@
             $remaining = $totalSubjects - $submitted;
            @endphp
             @if($remaining < 1)
-            <a href="{{route('exam.upload.result.publish',[$sectionClass->id])}}" onclick="confirm('Are you sure you want to publish this result? Please note that publishing indicates you have reviewed and verified the result and consider it accurate and ready to be viewed by the public, including parents and guardians.')" class="btn btn-primary">Publish Result</a>
+            <form method="POST" action="{{route('exam.upload.result.publish',[$sectionClass->id])}}" class="d-inline" onsubmit="return confirm('Are you sure you want to publish this result? Please note that publishing indicates you have reviewed and verified the result and consider it accurate and ready to be viewed by the public, including parents and guardians.')">@csrf<button class="btn btn-primary">Publish Result</button></form>
             @endif    
         </div>
             <!-- display progress bar showing the upload in % -->
@@ -97,8 +97,8 @@
                                 <div class="alert alert-warning">This Result is with Subject Teacher Now</div>
                                 @elseif($result->status == 1)
                                 <a href="{{route('teacher.class.result.details',[$result->id])}}"><button class="btn btn-outline-primary">View Detail</button></a>
-                                <a href="{{route('teacher.class.result.return',[$result->id])}}" class="btn btn-outline-danger">Return for Correction</a>
-                                <a href="{{route('teacher.class.result.submit',[$result->id])}}" class="mb-4 btn btn-danger" onclick="return confirm('Are you sure you want to submit this result to Exam Office? Note that if you click OK you will no have access to this result again')">Submit to Exam Officer</a>
+                                <form method="POST" action="{{route('teacher.class.result.return',[$result->id])}}" class="d-inline">@csrf<button class="btn btn-outline-danger">Return for Correction</button></form>
+                                <form method="POST" action="{{route('teacher.class.result.submit',[$result->id])}}" class="d-inline mb-4" onsubmit="return confirm('Are you sure you want to submit this result to Exam Office? Note that if you click OK you will no have access to this result again')">@csrf<button class="btn btn-danger">Submit to Exam Officer</button></form>
                                 @elseif($result->status == 2)
                                 <div class="alert alert-primary">This Result has been Submitted to Exam Office</div>
                                 @elseif($result->status == 3)

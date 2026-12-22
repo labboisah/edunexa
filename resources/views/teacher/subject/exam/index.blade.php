@@ -69,7 +69,7 @@
                     <a class="mb-4 btn btn-outline-danger" href="{{route('teacher.subject.secondca.index',[$upload->id])}}"> Goto Second CA</a> 
                     @if($upload->status == 0)
                     <button class=" mb-4 btn btn-primary">Save Exam Score</button> 
-                    <a class="mb-4 btn btn-outline-info" href="{{route('teacher.subject.exam.submit',[$upload->id])}}"> Submit Result to Class Master</a> 
+                    <form method="POST" action="{{route('teacher.subject.exam.submit',[$upload->id])}}" class="d-inline mb-4">@csrf<button class="btn btn-outline-info">Submit Result to Class Master</button></form>
                     @endif
                 </div>
             </form>

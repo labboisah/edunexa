@@ -31,9 +31,9 @@
             <td>{{$request->reason}}</td>
             <td>{{$request->status}}</td>
             <td>
-                <a href="{{route('administration.card.approve',[$request->id])}}" onclick="return confirm('Are you sure, you want to approve this ID Card Request?');" class="btn btn-outline-success"><i class="fas fa-check"></i></a>
+                <form action="{{route('administration.card.approve',[$request->id])}}" method="POST" class="d-inline" onsubmit="return confirm('Approve this ID Card Request?')">@csrf<button class="btn btn-outline-success"><i class="fas fa-check"></i></button></form>
                 <a href="#" data-toggle="modal" data-target="#edit_{{$request->id}}"><button class="btn btn-outline-info"><i class="fas fa-edit"></i></button></a>
-                <a href="{{route('administration.card.delete',[$request->id])}}" onclick="return confirm('Are you sure, you want to delete this ID Card Request?');" class="btn btn-outline-danger"><i class="fas fa-trash"></i></a>
+                <form action="{{route('administration.card.delete',[$request->id])}}" method="POST" class="d-inline" onsubmit="return confirm('Delete this ID Card Request?')">@csrf @method('DELETE')<button class="btn btn-outline-danger"><i class="fas fa-trash"></i></button></form>
             </td>
         </tr>
         @include('administration.card.edit')

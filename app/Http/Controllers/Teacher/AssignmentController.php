@@ -9,14 +9,20 @@ use App\Models\SubjectTeacherTermlyUpload;
 
 class AssignmentController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     public function index($uploadId) {
+        $this->assertAssignedUpload((int) $uploadId);
         return view('teacher.subject.assignment.index',['upload'=>SubjectTeacherTermlyUpload::find($uploadId)]);
     }
 
     public function store(Request $request) {
+        $scores = $request->input('scores', []);
+        abort_unless(is_array($scores) && count($scores) > 0, 422);
+        $this->assertAssignedResults($scores);
 
-        foreach($request->scores as $studentResultId => $assignmentScore){
-            $result = StudentResult::find($studentResultId);
+        foreach($scores as $studentResultId => $assignmentScore){
+            $result = StudentResult::findOrFail($studentResultId);
             $result->update(['assignment'=>$assignmentScore]);
 
             $result->updateTotalAndComputeGrade();

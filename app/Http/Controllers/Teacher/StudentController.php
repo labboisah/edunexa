@@ -9,15 +9,19 @@ use App\Services\Upload\FileUpload;
 
 class StudentController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     use FileUpload;
 
     public function index($classId)
     {
+        $this->assertAssignedClass((int) $classId);
         $sectionClass = \App\Models\SectionClass::find($classId);
         return view('teacher.class.student.index', compact('sectionClass'));
     }
     public function update(Request $request, $studentId)
     {
+        $this->assertAssignedStudent((int) $studentId);
         $request->validate([
             'picture' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:1024',
         ]);

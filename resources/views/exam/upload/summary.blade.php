@@ -23,7 +23,7 @@
                 $remaining = $totalSubjects - $uploaded;
             @endphp
             
-            <a href="{{route('exam.upload.result.publish',[$sectionClass->id])}}" onclick="confirm('Are you sure you want to publish this result? Please note that publishing indicates you have reviewed and verified the result and consider it accurate and ready to be viewed by the public, including parents and guardians.')" class="btn btn-primary">Publish the Result</a>
+            <form method="POST" action="{{route('exam.upload.result.publish',[$sectionClass->id])}}" class="d-inline" onsubmit="return confirm('Are you sure you want to publish this result? Please note that publishing indicates you have reviewed and verified the result and consider it accurate and ready to be viewed by the public, including parents and guardians.')">@csrf<button class="btn btn-primary">Publish the Result</button></form>
                
         </div>
             <!-- display progress bar showing the upload in % -->
@@ -88,7 +88,7 @@
                                 
                                 @if($result->status == 2)
                                 <a href="{{route('exam.upload.details',[$result->id])}}"><button class="btn btn-primary">View Detail</button></a>
-                                <a href="{{route('exam.upload.edit',[$result->id])}}"><button class="btn btn-outline-danger">Return for Correction</button></a>
+                                <form method="POST" action="{{route('exam.upload.edit',[$result->id])}}" class="d-inline">@csrf<button class="btn btn-outline-danger">Return for Correction</button></form>
                                 @else
                                 <div class="alert alert-success">Result Published</div>
                                 @endif

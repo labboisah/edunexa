@@ -7,7 +7,7 @@ Route::middleware(['auth', 'verified', 'password', \App\Http\Middleware\Sanitary
         Route::view('/usage', 'finance.livewire-page', ['title' => 'Sanitary Material - Usage', 'component' => 'finance.sanitary.usage'])->name('usage');
     });
 
-Route::middleware(['auth', 'verified', 'password', 'finance', 'edunexa.module:finance-and-fees'])->prefix('/finance')->namespace('Finance')->name('finance.')->group(function () {
+Route::middleware(['auth', 'verified', 'password', 'permission:manage-fees,manage-payments,manage-inventory,manage-sales,manage-rents', 'edunexa.module:finance-and-fees'])->prefix('/finance')->namespace('Finance')->name('finance.')->group(function () {
     Route::view('/fee-settings', 'finance.livewire-page', ['title'=>'Fees Setting','component'=>'finance.fee-settings'])->middleware('permission:manage-fees')->name('fee-settings');
     Route::view('/activity-report', 'finance.livewire-page', ['title'=>'Finance Reports','component'=>'finance.reports'])->middleware('permission:manage-payments')->name('activity-report');
     
@@ -19,7 +19,7 @@ Route::middleware(['auth', 'verified', 'password', 'finance', 'edunexa.module:fi
         Route::get('/{sectionClassId}', 'FeeController@index')->name('index');
         Route::post('/{sectionClassFeeId}/add', 'FeeController@addItem')->name('addItem');
         Route::post('/{sectionClassFeeItemId}/update', 'FeeController@updateItem')->name('updateItem');
-        Route::get('/{sectionClassFeeItemId}/delete', 'FeeController@deleteItem')->name('deleteItem');
+        Route::delete('/{sectionClassFeeItemId}', 'FeeController@deleteItem')->name('deleteItem');
     });  
 
     Route::name('advance-payments.')->prefix('/advance-payment')->middleware('permission:manage-payments')->group(function () {
@@ -48,7 +48,7 @@ Route::middleware(['auth', 'verified', 'password', 'finance', 'edunexa.module:fi
         Route::get('/{sectionClassId}', 'PaymentController@index')->name('index');
         Route::post('/{paymentId}/add', 'PaymentController@add')->name('add');
         Route::put('/{paymentId}/update', 'PaymentController@update')->name('update');
-        Route::get('/{paymentId}/delete', 'PaymentController@delete')->name('delete');
+        Route::delete('/{paymentId}', 'PaymentController@delete')->name('delete');
         Route::get('/{paymentId}/receipt', 'PaymentController@receipt')->name('receipt');
         Route::get('/{paymentId}/receipt/pdf', 'PaymentController@receiptPdf')->name('receipt.pdf');
     });  

@@ -12,8 +12,11 @@
   <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{asset('css/bootstrap_modify.css')}}?v={{ filemtime(public_path('css/bootstrap_modify.css')) }}">
   @yield('styles')
+  @php($appTheme = app(\App\Http\Controllers\WelcomePageController::class)->theme())
+  <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
+  <style>:root { --theme-brand: {{ $appTheme['brand'] }}; --theme-accent: {{ $appTheme['accent'] }}; --theme-brand-contrast: {{ $appTheme['brand_contrast'] }}; }</style>
 </head>
-<body>
+<body style="background-color: white;">
   <!-- Navigation Bar -->
   
 

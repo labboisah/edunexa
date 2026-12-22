@@ -28,8 +28,14 @@
   @endif
   @livewireStyles
   @yield('styles')
+  @php($appTheme = app(\App\Http\Controllers\WelcomePageController::class)->theme())
+  <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
 <style>
-  
+  :root {
+    --theme-brand: {{ $appTheme['brand'] }};
+    --theme-accent: {{ $appTheme['accent'] }};
+    --theme-brand-contrast: {{ $appTheme['brand_contrast'] }};
+  }
 </style>
   <!-- CSRF Token -->
   <meta name="csrf-token" content="{{ csrf_token() }}">

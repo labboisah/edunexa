@@ -9,15 +9,20 @@ use App\Models\SectionClassStudentTerm;
 
 class AssessmentController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     public function index($classTeacherId){
+        $this->assertAssignedClassTeacher((int) $classTeacherId);
         return view('teacher.class.assessment.index',['classTeacher'=>SectionClassTeacher::find($classTeacherId)]);
     }
 
     public function edit($studentTermId) {
+        $this->assertAssignedStudentTerm((int) $studentTermId);
         return view('teacher.class.assessment.edit',['studentTerm'=>SectionClassStudentTerm::find($studentTermId)]);
     }
 
     public function update(Request $request, $studentTermId){
+        $this->assertAssignedStudentTerm((int) $studentTermId);
         
         $request->validate([
             'teacher_comment'=>'required',

@@ -28,7 +28,7 @@ return [
     'routes' => [
         'enabled' => (bool) env('KERNELBRIDGE_LICENSE_ROUTES_ENABLED', true),
         'prefix' => env('KERNELBRIDGE_LICENSE_ROUTE_PREFIX', 'license'),
-        'name' => env('KERNELBRIDGE_LICENSE_ROUTE_NAME', 'kernelbridge.license.'),
+        'name' => env('KERNELBRIDGE_LICENSE_ROUTE_NAME', 'setup.license.'),
         'middleware' => ['web'],
     ],
 
@@ -44,7 +44,7 @@ return [
     ],
 
     'redirects' => [
-        'activation_route' => env('KERNELBRIDGE_LICENSE_ACTIVATION_ROUTE', 'setup.license'),
+        'activation_route' => env('KERNELBRIDGE_LICENSE_ACTIVATION_ROUTE', 'setup.license.show'),
         'after_activation' => env('KERNELBRIDGE_LICENSE_REDIRECT_AFTER_ACTIVATION', function () {
             $product = strtoupper((string) env('KERNELBRIDGE_PRODUCT_CODE'));
 

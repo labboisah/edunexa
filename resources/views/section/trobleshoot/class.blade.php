@@ -25,9 +25,7 @@
                     <td>{{$classReport['status']}}</td>
                     <td>{{$classReport['message']}}</td>
                     <td>
-                    <a href="{{route('dashboard.section.trobleshoot.issue.fixed',[$sectionClass->id,$classReport['status']])}}">
-                        <button class="btn btn-info">Fixed this Problem</button>
-                        </a></td>
+                    <form action="{{route('dashboard.section.trobleshoot.issue.fixed',[$sectionClass->id,$classReport['status']])}}" method="post">@csrf<button class="btn btn-info">Fixed this Problem</button></form></td>
                 </tr>
             @endforeach
         </tbody>

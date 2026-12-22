@@ -1,11 +1,12 @@
 <?php
 
-Route::middleware(['auth','verified','teacher', 'password'])
+Route::middleware(['auth','verified', 'password'])
 ->namespace('Teacher')
 ->name('teacher.')->prefix('teacher/')->group(function () {
     
     Route::name('class.')
     ->prefix('/class')
+    ->middleware('permission:manage-assigned-classes')
     ->group(function (){
         Route::get('{classId}/', 'ClassController@index')->name('index');
         Route::get('{classId}/students', 'ClassController@students')->name('students');
@@ -13,12 +14,13 @@ Route::middleware(['auth','verified','teacher', 'password'])
         //    results routes
         Route::name('result.')
         ->prefix('/result')
+        ->middleware('permission:manage-scores,manage-result-uploads')
         ->group(function (){
             Route::get('{classId}/', 'ResultController@index')->name('index');
-            Route::get('{resultId}/return', 'ResultController@returnForCorrection')->name('return');
+            Route::post('{resultId}/return', 'ResultController@returnForCorrection')->name('return');
             Route::get('{resultId}/details', 'ResultController@details')->name('details');
             Route::put('{resultId}/update', 'ResultController@update')->name('update');
-            Route::get('{resultId}/submit', 'ResultController@submit')->name('submit');
+            Route::post('{resultId}/submit', 'ResultController@submit')->name('submit');
             
         });
 
@@ -32,6 +34,7 @@ Route::middleware(['auth','verified','teacher', 'password'])
         //    assessment routes
         Route::name('assessment.')
         ->prefix('/assessment')
+        ->middleware('permission:manage-assessments')
         ->group(function (){
             Route::get('{classTeacherId}/', 'AssessmentController@index')->name('index');
             Route::get('{studenTermId}/edit', 'AssessmentController@edit')->name('edit');
@@ -39,6 +42,7 @@ Route::middleware(['auth','verified','teacher', 'password'])
         });
         Route::name('attendance.')
         ->prefix('/attendance')
+        ->middleware('permission:manage-assessments')
         ->group(function (){
             Route::get('{classTeacherId}/', 'AttendanceController@index')->name('index');
             Route::get('{studenTermId}/edit', 'AttendanceController@edit')->name('edit');
@@ -48,11 +52,13 @@ Route::middleware(['auth','verified','teacher', 'password'])
 
     Route::name('subject.')
     ->prefix('/subject')
+    ->middleware('permission:manage-assigned-classes')
     ->group(function (){
         Route::get('/{subjectTeacherId}', 'SubjectTeacherController@index')->name('index');
         // routes first ca 
         Route::name('firstca.')
         ->prefix('/first-ca')
+        ->middleware('permission:manage-scores')
         ->group(function (){
             Route::get('/{subjectTeacherId}', 'FirstCAController@index')->name('index');
             Route::post('/store', 'FirstCAController@store')->name('store');
@@ -61,6 +67,7 @@ Route::middleware(['auth','verified','teacher', 'password'])
         // routes first ca 
         Route::name('secondca.')
         ->prefix('/second-ca')
+        ->middleware('permission:manage-scores')
         ->group(function (){
             Route::get('/{subjectTeacherId}', 'SecondCAController@index')->name('index');
             Route::post('/store', 'SecondCAController@store')->name('store');
@@ -70,6 +77,7 @@ Route::middleware(['auth','verified','teacher', 'password'])
         // routes assignmant
         Route::name('assignment.')
         ->prefix('/assignment')
+        ->middleware('permission:manage-scores')
         ->group(function (){
             Route::get('/{subjectTeacherId}', 'AssignmentController@index')->name('index');
             Route::post('/store', 'AssignmentController@store')->name('store');
@@ -78,10 +86,11 @@ Route::middleware(['auth','verified','teacher', 'password'])
         // routes first ca 
         Route::name('exam.')
         ->prefix('/exam')
+        ->middleware('permission:manage-scores')
         ->group(function (){
             Route::get('/{subjectTeacherId}', 'ExamController@index')->name('index');
             Route::post('/store', 'ExamController@store')->name('store');
-            Route::get('/{uploadId}/submit', 'ExamController@submit')->name('submit');
+            Route::post('/{uploadId}/submit', 'ExamController@submit')->name('submit');
         });
     });
 });

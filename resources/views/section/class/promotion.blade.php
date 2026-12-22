@@ -28,8 +28,7 @@
                             <td>{{count($sectionClass->sectionClassStudents->where('status', 'Active'))}}</td>
                             <td>{{count($sectionClass->sectionClassStudents->where('status', 'Active'))-count($sectionClass->sectionClassStudents->where('status', 'Repeat'))}}</td>
                             <td>{{count($sectionClass->sectionClassStudents->where('status', 'Repeat'))}}</td>
-                            <td><a href="{{route('dashboard.section.promotion.class',[$sectionClass->id])}}">
-                            <button class="btn btn-primary">Make Promotion</button></a>
+                            <td><form action="{{route('dashboard.section.promotion.class',[$sectionClass->id])}}" method="post" onsubmit="return confirm('Make promotion for this class?')">@csrf<button class="btn btn-primary">Make Promotion</button></form>
                             </td>
                         </tr>
                     @endif

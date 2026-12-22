@@ -62,7 +62,7 @@
                                     </tr>
                                 </table>
                                 <a href="{{route('dashboard.section.class.subject.result.summary.detail',[$result->id])}}"<button class="btn btn-primary">View Detail</button></a>
-                                <a href="{{route('dashboard.section.class.subject.result.summary.delete',[$result->id])}}"><button class="btn btn-danger" onclick="return confirm('Are you sure you want ot delete this result entirely')">Delete</button></a>
+                                <form method="POST" action="{{route('dashboard.section.class.subject.result.summary.delete',[$result->id])}}" class="d-inline" onsubmit="return confirm('Are you sure you want ot delete this result entirely')">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>
                             </div>
                         </div>
                 </div><br>

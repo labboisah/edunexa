@@ -39,9 +39,7 @@
                     <td>
                         <button data-toggle="modal" data-target="#fee_{{$sectionClassPayment->id}}" class="btn btn-secondary">Edit</button>
                          @include('section.payment.class.fee.edit')
-                        <a href="{{route('dashboard.section.class.fee.delete',[$sectionClass->id, $sectionClassPayment->id])}}">
-                        <button class="btn btn-warning" onclick="return confirm('Are you sure, you want to delete this fee form the class')">Delete</button>
-                        </a>
+                        <form action="{{route('dashboard.section.class.fee.delete',[$sectionClass->id, $sectionClassPayment->id])}}" method="post" class="d-inline" onsubmit="return confirm('Are you sure, you want to delete this fee form the class')">@csrf @method('DELETE')<button class="btn btn-warning">Delete</button></form>
                     </td>
 
                 </tr>

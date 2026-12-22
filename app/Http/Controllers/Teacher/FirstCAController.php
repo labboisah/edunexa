@@ -9,14 +9,20 @@ use App\Models\StudentResult;
 
 class FirstCAController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     public function index($uploadId) {
+        $this->assertAssignedUpload((int) $uploadId);
         return view('teacher.subject.firstca.index',['upload'=>SubjectTeacherTermlyUpload::find($uploadId)]);
     }
 
     public function store(Request $request) {
+        $scores = $request->input('scores', []);
+        abort_unless(is_array($scores) && count($scores) > 0, 422);
+        $this->assertAssignedResults($scores);
 
-        foreach($request->scores as $studentResultId => $firstCAScore){
-            $result = StudentResult::find($studentResultId);
+        foreach($scores as $studentResultId => $firstCAScore){
+            $result = StudentResult::findOrFail($studentResultId);
             $result->update(['first_ca'=>$firstCAScore]);
             $result->first_ca = $firstCAScore;
             $result->save();

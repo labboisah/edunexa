@@ -33,11 +33,9 @@
                                 <td>
                                 @if(count($sectionClass->subjectResultUploads()['awaiting'])==0)
                                     @if($sectionClass->canPublishResult())
-                                    <a href="{{route('dashboard.section.result.publish',[$sectionClass->id])}}">
-                                    <button class="btn btn-danger">Publish Result Now</button></a>
+                                    <form action="{{route('dashboard.section.result.publish',[$sectionClass->id])}}" method="post" class="d-inline">@csrf<button class="btn btn-danger">Publish Result Now</button></form>
                                     @elseif($sectionClass->currentSessionTerm()->term->id == 3)
-                                    <a href="{{route('dashboard.section.class.promotion',[$sectionClass->id])}}">
-                                    <button class="btn btn-danger">Make Promotion Now</button></a>
+                                    <form action="{{route('dashboard.section.class.promotion',[$sectionClass->id])}}" method="post" class="d-inline" onsubmit="return confirm('Make promotion for this class?')">@csrf<button class="btn btn-danger">Make Promotion Now</button></form>
                                     @else
                                         Result Published
                                     @endif

@@ -23,7 +23,7 @@
                     <td>{{$sectionClassSubject->subject->name}}</td>
                     <td>
                     
-                    <a href="{{route('section.class.subject.activate',[$sectionClassSubject->id])}}" onclick="return confirm('are sure, you want to activate this subject')"><button class="btn btn-outline-warning">Activate</button></a>    
+                    <form action="{{route('section.class.subject.activate',[$sectionClassSubject->id])}}" method="post" class="d-inline" onsubmit="return confirm('are sure, you want to activate this subject')">@csrf<button class="btn btn-outline-warning">Activate</button></form>
                     
                     </td>
                     

@@ -9,11 +9,15 @@ use App\Models\StudentResult;
 
 class ExamController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     public function index($uploadId) {
+        $this->assertAssignedUpload((int) $uploadId);
         return view('teacher.subject.exam.index',['upload'=>SubjectTeacherTermlyUpload::find($uploadId)]);
     }
 
     public function submit($uploadId) {
+        $this->assertAssignedUpload((int) $uploadId);
         $upload = SubjectTeacherTermlyUpload::find($uploadId);
         $upload->update(['status'=>1]);
         return redirect()->route('teacher.subject.exam.index',[$upload->id])->withSuccess('Result Submitted to Class Master Successfully');
@@ -21,9 +25,12 @@ class ExamController extends Controller
 
 
     public function store(Request $request) {
+        $scores = $request->input('scores', []);
+        abort_unless(is_array($scores) && count($scores) > 0, 422);
+        $this->assertAssignedResults($scores);
 
-        foreach($request->scores as $studentResultId => $examScore){
-            $result = StudentResult::find($studentResultId);
+        foreach($scores as $studentResultId => $examScore){
+            $result = StudentResult::findOrFail($studentResultId);
             $result->exam = $examScore;
             $result->save();
             $result->updateTotalAndComputeGrade();

@@ -17,6 +17,7 @@ class GuardianController extends Controller
 
     public function update(Request $request, $userId)
     {
+        abort_unless((int) Auth::id() === (int) $userId, 403);
         $request->validate([
             'residence_address'=> 'required',
             'office_address'=> 'required',
@@ -26,7 +27,7 @@ class GuardianController extends Controller
             'gsm'=> 'required'
         ]);
 
-        $user = User::find($userId);
+        $user = User::findOrFail($userId);
 
         if($user->guardian){
             $user->guardian->update([
@@ -55,6 +56,7 @@ class GuardianController extends Controller
 
     public function verifyChild(Request $request)
     {
+        abort_unless(Auth::user()->guardian, 403);
         $request->validate(['admission_no'=>'required']);
         $student = Student::where('admission_no', $request->admission_no)->first();
         
@@ -62,6 +64,7 @@ class GuardianController extends Controller
             if($student->guardian){
                 return redirect()->route('dashboard')->withWarning('This child, has already link to another guardian');
             }
+            session(['guardian_child_verification_id' => $student->id]);
             return redirect()->route('dashboard.guardian.child.verified',[$student->id])->withSuccess('Child Verified');
         }
         return redirect()->route('dashboard')->withError('Record not found');
@@ -70,11 +73,14 @@ class GuardianController extends Controller
 
     public function verified($studentId)
     {
-        return view('application.confirm',['student'=>Student::find($studentId)]);
+        abort_unless((string) session('guardian_child_verification_id') === (string) $studentId, 403);
+        return view('application.confirm',['student'=>Student::findOrFail($studentId)]);
     }
 
     public function linkChild(Request $request, $studentId)
     {
+        abort_unless(Auth::user()->guardian, 403);
+        abort_unless((string) session('guardian_child_verification_id') === (string) $studentId, 403);
         $request->validate([
             'name'=>'required',
             'date_of_birth'=>'required',
@@ -82,7 +88,8 @@ class GuardianController extends Controller
             'lga'=>'required',
             'student_type'=>'required',
             ]);
-        $student = Student::find($studentId);
+        $student = Student::findOrFail($studentId);
+        abort_unless(is_null($student->guardian_id), 403);
         
         $student->update([
             'guardian_id'=> Auth::user()->guardian->id,
@@ -93,6 +100,7 @@ class GuardianController extends Controller
             'name'=> $request->name,
             ]);
             event(new ChildLinked($student));
+            session()->forget('guardian_child_verification_id');
             
         return redirect()->route('dashboard')->withSuccess('The link was successful continue to the payment');
     }

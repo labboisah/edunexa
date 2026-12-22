@@ -5,28 +5,20 @@ namespace Tests\Feature;
 use App\Http\Middleware\EnsureEduNexaModule;
 use Illuminate\Http\Request;
 use KernelBridge\LicensingClient\Services\LicenseCacheService;
-use App\Http\Controllers\LicenseController;
 use Tests\TestCase;
 
 class LicenseActivationTest extends TestCase
 {
-    public function test_edunexa_activation_route_uses_the_app_controller_and_form(): void
+    public function test_edunexa_activation_entry_uses_the_package_installation_page(): void
     {
         config(['kernelbridge-licensing.product_code' => 'EDUNEXA']);
-        $route = app('router')->getRoutes()->match(Request::create('/setup/license', 'GET'));
-
-        $this->assertSame('setup.license', $route->getName());
-        $this->assertSame(LicenseController::class, $route->getControllerClass());
-
         $this->get('/setup/license')
             ->assertOk()
-            ->assertSee('Activate EduNexa')
+            ->assertSee('Activate your EduNexa installation.')
             ->assertSee('name="license_key"', false)
-            ->assertSee('Computer name')
-            ->assertSee('EduNexa URL')
             ->assertSee(route('setup.license.activate'));
 
-        $this->get('/setup/licence')->assertOk()->assertSee('Activate EduNexa');
+        $this->get('/setup/licence')->assertOk()->assertSee('Activate your EduNexa installation.');
     }
 
     public function test_edunexa_module_middleware_uses_package_entitlements(): void

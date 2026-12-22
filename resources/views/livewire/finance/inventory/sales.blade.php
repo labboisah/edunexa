@@ -1,5 +1,5 @@
 <div>
-    @if(Auth::user()->role === 'finance_officer' || Auth::user()->hasPermission('manage-sales'))
+    @if(Auth::user()->hasPermission('manage-sales') || Auth::user()->hasPermission('manage-inventory'))
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div>
@@ -189,7 +189,7 @@
                                 <td class="text-right text-success">{{ number_format($sale->saleItems->sum('profit'), 2) }}</td>
                                 <td>{{ $sale->payment_method }}</td>
                                 <td class="text-right">
-                                    @if(Auth::user()->role === 'finance_officer' || Auth::user()->hasPermission('manage-sales'))
+                                    @if(Auth::user()->hasPermission('manage-sales') || Auth::user()->hasPermission('manage-inventory'))
                                     <a href="{{ route('finance.inventory.sales.receipt', ['saleId' => $sale->id]) }}" class="btn btn-sm btn-outline-primary">Receipt</a> <button wire:click="editSale({{$sale->id}})" class="btn btn-sm btn-outline-secondary">Edit</button> <button wire:click="deleteSale({{$sale->id}})" onclick="confirm('Delete this sale and restore its stock?')||event.stopImmediatePropagation()" class="btn btn-sm btn-outline-danger">Delete</button>
                                     @endif
                                 </td>

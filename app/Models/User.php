@@ -129,6 +129,10 @@ class User extends Authenticatable
 
     public function hasPermission($permission)
     {
+        if ($this->status !== 'Active') {
+            return false;
+        }
+
         // A database-backed superadmin automatically receives current and future permissions.
         if ($this->isSuperAdmin()) {
             return true;
@@ -142,17 +146,23 @@ class User extends Authenticatable
         }
 
         if ($this->relationLoaded('directPermissions') && $this->relationLoaded('accessRoles')) {
-            $direct = $this->directPermissions->contains($column, $permission);
+            $direct = $this->directPermissions->contains(function ($assignedPermission) use ($column, $permission) {
+                return $assignedPermission->getAttribute($column) == $permission
+                    && (bool) $assignedPermission->school_assignable;
+            });
             $inherited = $this->accessRoles->contains(function ($role) use ($column, $permission) {
-                return $role->relationLoaded('permissions') && $role->permissions->contains($column, $permission);
+                return $role->relationLoaded('permissions') && $role->permissions->contains(function ($assignedPermission) use ($column, $permission) {
+                    return $assignedPermission->getAttribute($column) == $permission
+                        && (bool) $assignedPermission->school_assignable;
+                });
             });
 
             return $this->permissionStates[$cacheKey] = $direct || $inherited;
         }
 
-        return $this->permissionStates[$cacheKey] = $this->directPermissions()->where($column, $permission)->exists()
+        return $this->permissionStates[$cacheKey] = $this->directPermissions()->where($column, $permission)->where('school_assignable', true)->exists()
             || $this->accessRoles()->whereHas('permissions', function ($query) use ($column, $permission) {
-                $query->where($column, $permission);
+                $query->where($column, $permission)->where('school_assignable', true);
             })->exists();
     }
 
@@ -167,13 +177,9 @@ class User extends Authenticatable
         return $this->superAdminState;
     }
 
-    /** Match a database role while retaining legacy users.role compatibility. */
+    /** Match only a role assigned through the database-backed role pivot. */
     public function usesRole($role)
     {
-        if ($this->role === $role) {
-            return true;
-        }
-
         return $this->relationLoaded('accessRoles')
             ? $this->accessRoles->contains('slug', $role)
             : $this->hasAccessRole($role);

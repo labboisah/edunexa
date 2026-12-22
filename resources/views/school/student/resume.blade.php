@@ -18,9 +18,7 @@
                     <a href="{{route('dashboard.session.configure',[$academicSessionTerm->academicSession->id])}}">Session Configuration</a> to adjust your academic session configuration</p><br>
                 <p>
                 <p>Prove: the {{$academicSessionTerm->term->name}} ends at {{date('M-d-Y',strtotime($academicSessionTerm->end_at))}} and we are now at {{date('M-d-Y')}}</p>    
-                    <a href="{{route('dashboard.student.resume.confirm',[$academicSessionTerm->id])}}">
-                        <button class="btn btn-block btn-danger">Confirm Resumption For The {{$academicSessionTerm->academicSession->nextAcademicSessionTerm($academicSessionTerm->term)->term->name}} of {{$academicSessionTerm->academicSession->name}}</button>
-                    </a>
+                    <form action="{{route('dashboard.student.resume.confirm',[$academicSessionTerm->id])}}" method="post" onsubmit="return confirm('Confirm resumption for the next term?')">@csrf<button class="btn btn-block btn-danger">Confirm Resumption For The {{$academicSessionTerm->academicSession->nextAcademicSessionTerm($academicSessionTerm->term)->term->name}} of {{$academicSessionTerm->academicSession->name}}</button></form>
                 </p>
             </div>
         </div>

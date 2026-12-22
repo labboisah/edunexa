@@ -4,9 +4,10 @@ Route::middleware(['auth','verified', 'password'])->name('administration.')->gro
     Route::namespace('School')
     ->name('session.')
     ->prefix('/session')
+    ->middleware('permission:manage-calendar')
     ->group(function (){
         Route::get('/', 'AcademicSessionController@index')->name('index');
-        Route::get('/{academicSessionId}/activate', 'AcademicSessionController@saveAsCurrentSession')->name('activate');
+        Route::post('/{academicSessionId}/activate', 'AcademicSessionController@saveAsCurrentSession')->name('activate');
         Route::get('/{academicSessionId}/configure', 'AcademicSessionController@configure')->name('configure');
         Route::post('/{academicSessionId}/update', 'AcademicSessionController@updateSession')->name('update');
         Route::post('/configuration/termly/update', 'AcademicSessionController@updateTermlyCalendar')->name('configuration.term.update');
@@ -14,10 +15,11 @@ Route::middleware(['auth','verified', 'password'])->name('administration.')->gro
 
     Route::name('card.')
     ->prefix('/card')
+    ->middleware('permission:manage-card-requests')
     ->group(function (){
         Route::get('/', 'IDCardController@index')->name('index');
-        Route::get('/{requestId}/approve', 'IDCardController@approve')->name('approve');
-        Route::get('/{requestId}/delete', 'IDCardController@delete')->name('delete');
+        Route::post('/{requestId}/approve', 'IDCardController@approve')->name('approve');
+        Route::delete('/{requestId}', 'IDCardController@delete')->name('delete');
         Route::put('/{cardRequestId}/update', 'IDCardController@update')->name('update');
         Route::post('/register', 'IDCardController@register')->name('register');
     });
@@ -25,6 +27,7 @@ Route::middleware(['auth','verified', 'password'])->name('administration.')->gro
     Route::namespace('School')
     ->name('teacher.')
     ->prefix('/teacher')
+    ->middleware('permission:manage-teachers')
     ->group(function (){
         // score sheet route
         Route::get('/{sectionClassSubjecTeacherId}/download-score', 'ScoreSheetController@download')
@@ -42,7 +45,7 @@ Route::middleware(['auth','verified', 'password'])->name('administration.')->gro
         Route::get('/create', 'TeacherController@create')->name('create');
         Route::post('/register', 'TeacherController@register')->name('register');
         Route::post('/{teacherId}/update', 'TeacherController@update')->name('update');
-        Route::get('/{teacherId}/delete', 'TeacherController@delete')->name('delete');
+        Route::delete('/{teacherId}', 'TeacherController@delete')->name('delete');
         // 
         Route::name('subject.')
             ->prefix('/{teacherId}/subject')
@@ -59,20 +62,4 @@ Route::middleware(['auth','verified', 'password'])->name('administration.')->gro
         });
     });
 
-    Route::name('user.')
-    ->prefix('/user')
-    ->group(function (){
-        Route::get('/', 'UserController@index')->name('index');
-        Route::post('/register', 'UserController@register')->name('register');
-        Route::post('/{userId}/update', 'UserController@update')->name('update');
-    });
-
-    Route::name('staff.')
-    ->prefix('/staff')
-    ->group(function (){
-        Route::get('/', 'StaffController@index')->name('index');
-        Route::post('/register', 'StaffController@register')->name('register');
-        Route::post('/{staffId}/update', 'StaffController@update')->name('update');
-        Route::get('/{staffId}/delete', 'StaffController@delete')->name('delete');
-    });
 });

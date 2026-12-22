@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\Qualification;
 use App\Services\Upload\FileUpload;
+use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
 {
@@ -17,14 +18,15 @@ class ProfileController extends Controller
     }
 
     public function card($userId){
+        abort_unless((int) Auth::id() === (int) $userId || Auth::user()->hasPermission('manage-users'), 403);
         return view('profile.card',['user'=>User::findOrFail($userId)]);
     }
 
     function update(Request $request, $userId){
-       
+        abort_unless((int) Auth::id() === (int) $userId || Auth::user()->hasPermission('manage-users'), 403);
         $request->validate([
             'name'=>'required|string|max:255',
-            'email'=>'required|email|max:255',
+            'email'=>'required|email|max:255|unique:users,email,'.$userId,
             'picture'=>'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:1024',
         ]);
         $user = User::findOrFail($userId);
@@ -32,14 +34,6 @@ class ProfileController extends Controller
             'name'=> $request->name,
             'email'=> $request->email,
         ]);
-        if($request->password){
-            $request->validate([
-                'password'=>'required|min:6',
-            ]);
-            $user->password = bcrypt($request->password);
-            $user->save();
-        }
-
         if($user->teacher){
            
             $user->teacher->update([
@@ -71,6 +65,7 @@ class ProfileController extends Controller
     }
 
     public function cardRequest(Request $request, $userId){
+        abort_unless((int) Auth::id() === (int) $userId, 403);
         $request->validate([
             'section'=>'required',
             'position'=>'required',
@@ -100,6 +95,7 @@ class ProfileController extends Controller
     }
 
     public function addQualification(Request $request, $userId){
+        abort_unless((int) Auth::id() === (int) $userId || Auth::user()->hasPermission('manage-teachers'), 403);
         $request->validate([
             'type'=>'required',
             'file'=>'required',
@@ -120,8 +116,10 @@ class ProfileController extends Controller
     }
 
     public function deleteQualification(Request $request, $qualificationId){
-        
-        $qualification = Qualification::find($qualificationId);
+        $qualification = Qualification::findOrFail($qualificationId);
+        $ownsQualification = Auth::user()->teacher
+            && (int) $qualification->teacher_id === (int) Auth::user()->teacher->id;
+        abort_unless($ownsQualification || Auth::user()->hasPermission('manage-teachers'), 403);
         
         $this->deleteFile($qualification, 'file');
     

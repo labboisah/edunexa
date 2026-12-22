@@ -9,7 +9,9 @@ class Permission extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'description'];
+    protected $fillable = ['name', 'slug', 'description', 'school_assignable'];
+
+    protected $casts = ['school_assignable' => 'boolean'];
 
     public function roles()
     {

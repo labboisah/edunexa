@@ -11,7 +11,7 @@ class EnsureEduNexaLicense
 {
     public function handle(Request $request, Closure $next)
     {
-        if (! app(DeploymentProfile::class)->isClientMode() || $request->routeIs('setup.license*', 'setup.licence*')) {
+        if (! app(DeploymentProfile::class)->isClientMode() || $request->routeIs('setup.license*', 'setup.licence*', 'kernelbridge.license.*')) {
             return $next($request);
         }
 

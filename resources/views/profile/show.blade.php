@@ -120,7 +120,7 @@
                                                 <tr>
                                                     <td>{{$qualification->name}}</td>
                                                     <td><a href="{{$qualification->viewQualification()}}">View Qualification</a></td>
-                                                    <td><a href="{{route('profile.qualification.delete',$qualification->id)}}" class="btn btn-danger" onclick="return confirm('Are you sure you want delete this qualification?')"><i class="fas fa-trash"></i></a></td>
+                                                    <td><form action="{{route('profile.qualification.delete',$qualification->id)}}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want delete this qualification?')">@csrf @method('DELETE')<button class="btn btn-danger"><i class="fas fa-trash"></i></button></form></td>
                                                 </tr>
                                                 @endforeach
                                             </tbody>

@@ -44,7 +44,7 @@
                     </td>
                     <td>
                     @if($academicSession->status != 'Active')
-                        <a href="{{route('administration.session.activate',[$academicSession->id])}}"><button class="btn btn-success"> <i class="fas fa-check"></i> Mark as Current Session</button></a>
+                        <form action="{{route('administration.session.activate',[$academicSession->id])}}" method="post" class="d-inline">@csrf<button class="btn btn-success"><i class="fas fa-check"></i> Mark as Current Session</button></form>
                     @endif
                     </td>   
                     <td>   

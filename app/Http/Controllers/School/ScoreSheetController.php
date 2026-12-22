@@ -47,7 +47,7 @@ class ScoreSheetController extends Controller
         $sectionClassSubject->sectionClassSubjectUploads()->create(['academic_session_term_id'=>$sectionClassSubject->currentSessionTerm()->id]);
         $export = Excel::import(new ScoreSheetImport($sectionClassSubject, Term::find($request->term)), request()->file('score_sheet'));
         
-        if(Auth::user()->role =='Teacher'){
+        if(Auth::user()->hasPermission('manage-assigned-classes')){
             return redirect()->route('dashboard')->withSuccess('Result Uploaded Success fully');
         }
         return redirect()->route('dashboard.section.class.subject.result',[$sectionClassSubject->sectionClass->id])->withSuccess('Result Uploaded Success fully');

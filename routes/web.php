@@ -27,19 +27,19 @@ use App\Exports\StatisticsExport;
 use Illuminate\Support\Facades\Hash;
 
 Route::middleware(['web'])->prefix('setup')->name('setup.')->group(function () {
-    Route::get('/license', [\App\Http\Controllers\LicenseController::class, 'show'])->name('license');
-    Route::post('/license', [\App\Http\Controllers\LicenseController::class, 'activate'])->name('license.activate');
-    Route::post('/license/verify', [\App\Http\Controllers\LicenseController::class, 'verify'])->name('license.verify');
-    Route::delete('/license', [\App\Http\Controllers\LicenseController::class, 'deactivate'])->name('license.deactivate');
+    Route::get('/license', [\KernelBridge\LicensingClient\Http\Controllers\LicenseController::class, 'show'])->name('license.show');
+    Route::post('/license', [\KernelBridge\LicensingClient\Http\Controllers\LicenseController::class, 'activate'])->name('license.activate');
+    Route::post('/license/verify', [\KernelBridge\LicensingClient\Http\Controllers\LicenseController::class, 'verify'])->name('license.verify');
+    Route::delete('/license', [\KernelBridge\LicensingClient\Http\Controllers\LicenseController::class, 'deactivate'])->name('license.deactivate');
 
     // Accept the British spelling used in the setup instructions as an alias.
-    Route::get('/licence', [\App\Http\Controllers\LicenseController::class, 'show'])->name('licence');
+    Route::get('/licence', [\KernelBridge\LicensingClient\Http\Controllers\LicenseController::class, 'show'])->name('licence');
 });
 
 Route::prefix('ajax')
    ->group(function() {
     Route::get('/section/{sectionId}/get-classes', 'AjaxController@getSectionClasses');
-    Route::get('/class/{classId}/get-students', 'AjaxController@getClassStudents');
+    Route::get('/class/{classId}/get-students', 'AjaxController@getClassStudents')->middleware(['auth:sanctum', 'verified', 'permission:manage-students,manage-payments']);
     Route::get('/section/class/{sectionClassId}/get-subjects', 'AjaxController@getClassSubjects');
     Route::get('/address/state/{stateId}/get-lgas', 'AjaxController@getLgas');
 
@@ -47,20 +47,21 @@ Route::prefix('ajax')
 Route::prefix('result')->name('result.')
    ->group(function() {
     Route::get('/check', 'ResultSearchController@check')->name('check');
-    Route::post('/search', 'ResultSearchController@search')->name('search');
+    Route::post('/search', 'ResultSearchController@search')->middleware('throttle:10,1')->name('search');
     Route::get('/{stutenTermId}/guardian', 'ResultSearchController@guardian')->name('guardian');
     Route::get('/{stutenTermId}/view', 'ResultSearchController@view')->name('view');
     Route::post('/guardian/{guardianId}/result/{stutenTermId}', 'ResultSearchController@updateGuardian')->name('guardian.update');
 });
 
 Route::prefix('payment')->name('payment.')
+   ->middleware(['auth:sanctum', 'verified', 'password', 'permission:manage-payments'])
    ->group(function() {
     Route::get('/', 'PaymentController@index')->name('index');
     Route::get('/class/{classId}/students/{type}', 'PaymentController@students')->name('students');
     Route::post('/verify', 'PaymentController@verifyClass')->name('verify');
     Route::get('/{sectionclassStudentId}/invoices', 'PaymentController@invoice')->name('invoice');
     
-    Route::get('/{classId}/generate-invoice', 'PaymentController@generateInvoice')->name('generate.invoice');
+    Route::post('/{classId}/generate-invoice', 'PaymentController@generateInvoice')->name('generate.invoice');
     Route::post('/{classId}/generate-invoice-only', 'PaymentController@generateInvoiceOnly')->name('generate.invoice.only');
     
     Route::get('/{invoiceId}/cancelled', 'PaymentController@cancelled')->name('cancelled');
@@ -74,34 +75,31 @@ Route::prefix('payment')->name('payment.')
 
 
 Route::get('/', function () {
-    return view('welcome', ['welcome' => app(\App\Http\Controllers\WelcomePageController::class)->content()]);
+    $welcome = app(\App\Http\Controllers\WelcomePageController::class)->content();
+    $view = config('app.installation') === 'client' ? 'welcome-client' : 'welcome';
+
+    return view($view, ['welcome' => $welcome]);
 })->name('welcome');
 
 Route::middleware(['auth:sanctum', 'verified', 'password'])->prefix('admin/welcome-page')->name('welcome.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\WelcomePageController::class, 'edit'])->middleware('admin')->name('edit');
-    Route::post('/', [\App\Http\Controllers\WelcomePageController::class, 'update'])->middleware('admin')->name('update');
+    Route::get('/', [\App\Http\Controllers\WelcomePageController::class, 'edit'])->middleware('permission:manage-school-settings')->name('edit');
+    Route::post('/', [\App\Http\Controllers\WelcomePageController::class, 'update'])->middleware('permission:manage-school-settings')->name('update');
 });
 
 Route::get('/download/data', function () {
     $fileName = 'data.xlsx';
     return Excel::download(new DataExport, $fileName); // stores in storage/app/public/
-});
+})->middleware(['auth:sanctum', 'verified', 'password', 'permission:export-school-data']);
 
 Route::get('/statistics/session/{session}/term/{term}', function ($session, $term) {
     $fileName = $session . '_' . $term . '_statistics.xlsx';
 
     return Excel::download(new StatisticsExport($session, $term), $fileName);
-})->name('download.statistics');
+})->middleware(['auth:sanctum', 'verified', 'password', 'permission:view-school-analytics,manage-school-results'])->name('download.statistics');
 
 Route::get('/access/restricted', function () {
     return view('access.restrict');
 })->name('access.restricted');
-
-
-Route::get('/sms', function () {
-    $response = Admin::find(1)->notify(new SchoolFeesPaymentCollectedSMS(Invoice::find(1)));
-     
-});
 
 
 Route::middleware(['auth:sanctum', 'verified','password'])->get('/dashboard', function () {
@@ -134,6 +132,8 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
 
     Route::get('/admin/manage/{resource}', function ($resource) {
         abort_unless(in_array($resource, ['calendar','teachers','sections','subjects','classes','grading-scales','remark-scales','comments'], true), 404);
+        $permissions = ['calendar' => 'manage-calendar', 'teachers' => 'manage-teachers', 'sections' => 'manage-sections', 'subjects' => 'manage-subjects', 'classes' => 'manage-classes', 'grading-scales' => 'manage-grading-scales', 'remark-scales' => 'manage-remark-scales', 'comments' => 'manage-comments'];
+        abort_unless(auth()->user()->hasPermission($permissions[$resource]), 403);
         return view('admin.livewire-resource', compact('resource'));
     })->name('admin.livewire.resource');
 
@@ -156,16 +156,16 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
         Route::put('/{userId}/update', 'ProfileController@update')->name('update');
         Route::post('/{userId}/card-request', 'ProfileController@cardRequest')->name('cardRequest');
         Route::post('/qualification/{user}/add', 'ProfileController@addQualification')->name('addQualification');
-        Route::get('/qualification/{qualification}/delete', 'ProfileController@deleteQualification')->name('qualification.delete');
+        Route::delete('/qualification/{qualification}', 'ProfileController@deleteQualification')->name('qualification.delete');
     });
 
     Route::name('configuration.')
     ->prefix('/configuration')
-    ->middleware('permission:manage-access-control')
     ->group(function (){
         //configuration > permissions
         Route::name('role.')
         ->prefix('/role')
+        ->middleware('permission:manage-roles')
         ->group(function (){
             Route::get('/', 'RoleController@index')->name('index');
             Route::get('/permissions', 'RoleController@permissions')->name('permissions');
@@ -174,8 +174,8 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
         Route::name('permission.')
         ->prefix('/permission')
         ->group(function (){
-            Route::get('/', 'PermissionController@index')->name('index');
-            Route::get('/users', 'PermissionController@users')->name('users');
+            Route::get('/', 'PermissionController@index')->middleware('permission:manage-permission-catalog')->name('index');
+            Route::get('/users', 'PermissionController@users')->middleware('permission:assign-user-roles')->name('users');
         });
     });
 
@@ -190,13 +190,13 @@ Route::name('dashboard.')
     Route::name('epayment.')
     
     ->prefix('/epayment')
+    ->middleware('permission:manage-payments')
     ->group(function (){
         Route::get('/', 'EpaymentController@index')->name('index')->middleware('authorized');
         Route::get('/download', 'EpaymentController@download')->name('download');
         Route::get('/{classId}/class', 'EpaymentController@class')->name('class')->middleware('authorized');
         Route::get('/{sectionClassStudentId}/invoice/pay', 'EpaymentController@invoice')->name('invoice')->middleware('authorized');
         Route::get('/{invoiceId}/callback', 'EpaymentController@callback')->name('callback')->middleware('authorized');
-        Route::post('/{invoiceId}/clear-now', 'EpaymentController@clear')->name('clear')->middleware('authorized');
         Route::get('/{invoiceId}/receipt', 'EpaymentController@receipt')->name('receipt')->middleware('authorized');
         Route::post('/pay', 'EpaymentController@pay')->name('pay')->middleware('authorized');
         Route::post('/{classId}/add-student', 'EpaymentController@addStudent')->name('student.add')->middleware('authorized');
@@ -207,38 +207,32 @@ Route::name('dashboard.')
     
     Route::name('application.')
     ->prefix('/application')
+    ->middleware('permission:manage-admissions')
     ->group(function (){
         Route::get('/{sessionId}', 'ApplicationController@index')->name('index');
         Route::get('/{applicationId}/view', 'ApplicationController@view')->name('view');
         Route::get('/{tokenId}/create', 'ApplicationController@create')->name('create');
         Route::post('/{tokenId}/register', 'ApplicationController@register')->name('register');
     });
-    Route::name('staff.')
-    ->prefix('/staff')
-    ->group(function (){
-        Route::post('/verify', 'StaffController@verify')->name('verify');
-        
-    });
-    
     Route::name('guardian.')
     ->prefix('/guardian')
     ->group(function (){
-        Route::get('/{userId}/update', 'GuardianController@update')->name('update');
+        Route::put('/{userId}', 'GuardianController@update')->name('update');
         Route::post('/verify', 'GuardianController@verifyChild')->name('verify');
         Route::get('/{studentId}/verified', 'GuardianController@verified')->name('child.verified');
-        Route::get('/{guardianId}/send-message', 'GuardianController@sendMessage');
         Route::post('/{studentId}/link', 'GuardianController@linkChild')->name('child.link');
     });
 
     Route::name('payment.')
     ->prefix('/payment')
+    ->middleware('permission:manage-payments')
     ->group(function (){
-        Route::post('/initiate', 'PaymentController@initiate')->name('initiate');
         Route::get('/callback', 'PaymentController@callback')->name('callback');
     });
 
     Route::name('fee.')
     ->prefix('/fee')
+    ->middleware('permission:manage-fees')
     ->group(function (){
         Route::get('/review', 'FeeController@review')->name('review');
     });
@@ -247,14 +241,15 @@ Route::name('dashboard.')
     Route::namespace('Section')
     ->name('comment.')
     ->prefix('/comment')
+    ->middleware('permission:manage-comments')
     ->group(function (){
         Route::get('/', 'CommentController@index')->name('index');
         Route::get('/view', 'CommentController@view')->name('view');
         Route::post('/add', 'CommentController@addComment')->name('add');
         Route::post('/teacher-comment/{teacherCommentId}/update', 'CommentController@updateTeacherComment')->name('teacher.update');
         Route::post('/head-teacher-comment/{headteacherCommentId}/update', 'CommentController@updateHeadTeacherComment')->name('headteacher.update');
-        Route::get('/teacher-comment/{teacherCommentId}/delete', 'CommentController@deleteTeacherComment')->name('teacher.delete');
-        Route::get('/head-teacher-comment/{headteacherCommentId}/delete', 'CommentController@deleteHeadTeacherComment')->name('headteacher.delete');
+        Route::delete('/teacher-comment/{teacherCommentId}', 'CommentController@deleteTeacherComment')->name('teacher.delete');
+        Route::delete('/head-teacher-comment/{headteacherCommentId}', 'CommentController@deleteHeadTeacherComment')->name('headteacher.delete');
     });
     // school section routes
     
@@ -272,13 +267,15 @@ Route::name('dashboard.')
         
         Route::name('class.')
         ->prefix('/class')
+        ->middleware('permission:manage-sections')
         ->group(function (){
             Route::post('/{sectionId}/register', 'SectionClassController@register')->name('register');
             Route::post('/{sectionClassId}/update', 'SectionClassController@updateClass')->name('update');
-            Route::get('/{sectionClassId}/delete', 'SectionClassController@deleteClass')->name('delete');
-            Route::get('/{sectionClassId}/promotion', 'SectionClassController@promotion')->name('promotion');
+            Route::delete('/{sectionClassId}', 'SectionClassController@deleteClass')->name('delete');
+            Route::post('/{sectionClassId}/promotion', 'SectionClassController@promotion')->name('promotion');
             Route::name('result.')
             ->prefix('/{sectionClassId}/result')
+            ->middleware('permission:manage-school-results')
             ->group(function (){
                 Route::get('session/{sessionId}/term/{termId}/summary', 'ClassResultController@summary')->name('summary');
                 Route::get('/report', 'ClassResultController@report')->name('report');
@@ -290,22 +287,24 @@ Route::name('dashboard.')
             });
             Route::name('fee.')
                 ->prefix('/{classId}/fee')
+                ->middleware('permission:manage-fees')
                 ->group(function (){
                     Route::get('/', 'ClassFeeController@index')->name('index');
                     Route::post('/register', 'ClassFeeController@register')->name('register');
                     Route::post('/{feeId}/update', 'ClassFeeController@update')->name('update');
-                    Route::get('/{feeId}/delete', 'ClassFeeController@delete')->name('delete');
+                    Route::delete('/{feeId}', 'ClassFeeController@delete')->name('delete');
                 });
             // exam routes
             Route::name('exam.')
             ->prefix('{classId}/exam')
+            ->middleware('permission:manage-examinations')
             ->group(function (){
                 Route::get('/', 'ExamController@index')->name('index');
 
                 Route::post('/subject/{questId}/new-item', 'ExamController@newItem')->name('question.newItem');
                 Route::post('/subject/{questId}/new-option', 'ExamController@newOption')->name('question.newOption');
-                Route::get('/question/item/{itemId}/delete-item', 'ExamController@deleteItem')->name('question.delete.item');
-                Route::get('/question/option/{optionId}/delete-option', 'ExamController@deleteOption')->name('question.delete.option');
+                Route::delete('/question/item/{itemId}', 'ExamController@deleteItem')->name('question.delete.item');
+                Route::delete('/question/option/{optionId}', 'ExamController@deleteOption')->name('question.delete.option');
                 Route::get('/{examId}/subjects', 'ExamController@examSubject')->name('subject');
                 Route::get('/subject/{subjectId}/question-papers', 'ExamController@subjectQuestionPaper')->name('subject.question.paper');
                 Route::post('/register', 'ExamController@register')->name('register');
@@ -320,7 +319,7 @@ Route::name('dashboard.')
                         Route::post('/subject/question/copy', 'QuestionController@copy')->name('copy');
                         Route::get('/subject/{subjectId}/questions', 'QuestionController@index')->name('index');
                         Route::get('/subject/questions/{questionId}/view', 'QuestionController@view')->name('view');
-                        Route::get('/subject/questions/{questionId}/delete', 'QuestionController@delete')->name('delete');
+                        Route::delete('/subject/questions/{questionId}', 'QuestionController@delete')->name('delete');
                         Route::post('/subject/questions/{questionId}/update', 'QuestionController@update')->name('update');
                     //    question section route
                         Route::name('section.')
@@ -333,11 +332,11 @@ Route::name('dashboard.')
                 });
             });
             
-            Route::get('/{sectionClassId}/student-admission-no', 'SectionClassController@reGenerateAdmissionNo')->name('admission.number.regenerate');
+            Route::post('/{sectionClassId}/student-admission-no', 'SectionClassController@reGenerateAdmissionNo')->name('admission.number.regenerate');
             Route::get('/{sectionClassId}', 'SectionClassController@index')->name('index');
             Route::get('/{sectionClassId}/students', 'SectionClassController@student')->name('student');
             Route::get('/student/{studentId}/letter', 'SectionClassController@letter')->name('student.letter');
-            Route::get('/student/{studentId}/delete', 'SectionClassController@delete')->name('student.delete');
+            Route::delete('/student/{studentId}', 'SectionClassController@delete')->name('student.delete');
             Route::get('/student/{studentId}/edit', 'SectionClassController@edit')->name('student.edit');
             Route::post('/student/{studentId}/update', 'SectionClassController@update')->name('student.update');
             
@@ -346,6 +345,7 @@ Route::name('dashboard.')
             // subject results routes
             Route::name('student.result.')
                 ->prefix('/student/result')
+                ->middleware('permission:view-student-results')
                 ->group(function (){
                     Route::get('/{studentId}/view', 'StudentResultController@view')->name('view');
             });
@@ -355,12 +355,13 @@ Route::name('dashboard.')
             ->group(function (){
                 Route::name('result.')
                     ->prefix('/result')
+                    ->middleware('permission:manage-school-results')
                     ->group(function (){
                         Route::get('/', 'ResultSearchController@index')->name('index');
                         Route::post('/check-result', 'ResultSearchController@checkResult')->name('check');
                         Route::get('{sectionClassSubjectId}/session/{sessionId}/term/{termId}/summary', 'ResultSearchController@viewResultSummary')->name('summary');
                         Route::get('/summary/{subjectTeacherUploadId}/detail', 'ResultSearchController@viewDetail')->name('summary.detail');
-                        Route::get('/summary/{subjectTeacherUploadId}/delete', 'ResultSearchController@deleteUpload')->name('summary.delete');
+                        Route::delete('/summary/{subjectTeacherUploadId}', 'ResultSearchController@deleteUpload')->name('summary.delete');
                         Route::get('/summary/detail/{studentResultId}/edit', 'ResultSearchController@editResult')->name('summary.detail.edit');
                         Route::post('/summary/detail/{studentResultId}/update', 'ResultSearchController@updateResult')->name('summary.detail.update');
                 });

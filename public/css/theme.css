@@ -1,0 +1,77 @@
+:root {
+  --portal-green: var(--theme-brand, #176b55);
+  --portal-green-hover: color-mix(in srgb, var(--theme-brand, #176b55) 84%, #000);
+  --portal-dark: var(--theme-brand, #176b55);
+  --portal-darker: color-mix(in srgb, var(--theme-brand, #176b55) 72%, #000);
+  --portal-accent: var(--theme-accent, #e3ad43);
+  --portal-soft: color-mix(in srgb, var(--theme-brand, #176b55) 9%, white);
+  --portal-border: color-mix(in srgb, var(--theme-brand, #176b55) 18%, #e5e7eb);
+  --portal-shadow: 0 5px 18px color-mix(in srgb, var(--theme-brand, #176b55) 10%, transparent);
+}
+
+a, a:hover, a:focus,
+.text-primary, .navbar-brand, .navbar .nav-link,
+.section-kicker, .icon, .fa, .fas, .far, .fab,
+.card-header, .modal-header, .input-group-text,
+.page-link { color: var(--theme-brand, #176b55); }
+
+.btn-primary, .btn-success, .btn-secondary, .btn-brand,
+.nav-pills .nav-link.active, .page-item.active .page-link,
+.progress-bar, .list-group-item.active,
+.custom-control-input:checked ~ .custom-control-label::before {
+  color: var(--theme-brand-contrast, #fff) !important;
+  background-color: var(--theme-brand, #176b55) !important;
+  border-color: var(--theme-brand, #176b55) !important;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-success:hover, .btn-success:focus,
+.btn-secondary:hover, .btn-secondary:focus, .btn-brand:hover, .btn-brand:focus {
+  color: var(--theme-brand-contrast, #fff) !important;
+  background-color: var(--portal-green-hover) !important;
+  border-color: var(--portal-green-hover) !important;
+}
+.btn-outline-primary, .btn-outline-secondary {
+  color: var(--theme-brand, #176b55) !important;
+  border-color: var(--theme-brand, #176b55) !important;
+}
+.btn-outline-primary:hover, .btn-outline-secondary:hover {
+  color: var(--theme-brand-contrast, #fff) !important;
+  background: var(--theme-brand, #176b55) !important;
+}
+.btn-warning, .badge-warning { color: #17212b !important; background: var(--theme-accent, #e3ad43) !important; border-color: var(--theme-accent, #e3ad43) !important; }
+
+.form-control:focus, .custom-select:focus, .form-check-input:focus,
+input:focus, select:focus, textarea:focus {
+  border-color: var(--theme-brand, #176b55) !important;
+  box-shadow: 0 0 0 .18rem color-mix(in srgb, var(--theme-brand, #176b55) 20%, transparent) !important;
+}
+label, .form-label { color: color-mix(in srgb, var(--theme-brand, #176b55) 65%, #263238); }
+
+.card, .modal-content, .dropdown-menu, .list-group-item { border-color: var(--portal-border); }
+.card-header, .modal-header { background: var(--portal-soft); border-color: var(--portal-border); }
+.table thead th, .thead-light th, .table .thead-light th {
+  color: var(--theme-brand, #176b55) !important;
+  background: var(--portal-soft) !important;
+  border-color: var(--portal-border) !important;
+}
+.table td, .table th, .table-bordered, .table-bordered td, .table-bordered th { border-color: var(--portal-border); }
+.table-hover tbody tr:hover { background: color-mix(in srgb, var(--theme-brand, #176b55) 5%, white); }
+.dropdown-item:hover, .dropdown-item:focus, .dropdown-item.active { color: var(--theme-brand, #176b55); background: var(--portal-soft); }
+.navbar, .site-header { border-color: var(--portal-border); }
+.navbar .nav-link:hover, .sa-sidebar nav > a:hover, .sa-sidebar nav > a.active,
+.sa-sidebar summary:hover, .portal-sidebar nav > a:hover, .portal-sidebar nav > a.active {
+  color: var(--theme-brand-contrast, #fff) !important;
+  background-color: var(--theme-brand, #176b55) !important;
+}
+.sa-sidebar { background: linear-gradient(180deg, var(--theme-brand, #176b55), var(--portal-darker)); }
+.sa-submenu a:hover, .sa-submenu a.active { border-left-color: var(--theme-accent, #e3ad43); }
+.sa-welcome { background: linear-gradient(135deg, var(--theme-brand, #176b55), var(--portal-darker)); }
+.badge-primary, .badge-success, .badge-info { background: var(--theme-brand, #176b55); }
+.purpose-icon, .module-mark { background: var(--theme-brand, #176b55); }
+.hero h1 span, .section-kicker.light, .eyebrow { color: var(--theme-accent, #e3ad43); }
+.btn-gold { color: #17212b !important; background: var(--theme-accent, #e3ad43) !important; border-color: var(--theme-accent, #e3ad43) !important; }
+.btn .fa, .btn .fas, .btn .far, .btn .fab,
+.sa-sidebar .fa, .sa-sidebar .fas, .sa-sidebar .far, .sa-sidebar .fab,
+.portal-sidebar .fa, .portal-sidebar .fas, .portal-sidebar .far, .portal-sidebar .fab {
+  color: inherit !important;
+}
+h1, h2, h3, h4, h5, h6 { color: var(--theme-brand, #176b55); }

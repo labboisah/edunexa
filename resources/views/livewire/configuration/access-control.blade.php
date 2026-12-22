@@ -20,7 +20,7 @@
             <div>
                 <div class="small text-uppercase mb-2" style="opacity:.75;letter-spacing:.12em">System configuration</div>
                 <h2 class="h3 mb-2">Roles & permissions</h2>
-                <p class="mb-0" style="opacity:.82">Create access rules and assign them without changing the application's legacy roles.</p>
+                <p class="mb-0" style="opacity:.82">Platform superadmins maintain permissions. School admins build staff roles from approved permissions and assign those roles to staff.</p>
             </div>
             <i class="fas fa-user-shield d-none d-md-block" style="font-size:3rem;opacity:.22"></i>
         </div>
@@ -31,10 +31,10 @@
     @endif
 
     <nav class="rbac-tabs mb-4" aria-label="Access control sections">
-        <button wire:click="selectTab('roles')" class="rbac-tab {{ $activeTab === 'roles' ? 'active' : '' }}"><i class="fas fa-users-cog mr-1"></i> Roles</button>
-        <button wire:click="selectTab('permissions')" class="rbac-tab {{ $activeTab === 'permissions' ? 'active' : '' }}"><i class="fas fa-key mr-1"></i> Permissions</button>
-        <button wire:click="selectTab('role-permissions')" class="rbac-tab {{ $activeTab === 'role-permissions' ? 'active' : '' }}"><i class="fas fa-link mr-1"></i> Role permissions</button>
-        <button wire:click="selectTab('user-access')" class="rbac-tab {{ $activeTab === 'user-access' ? 'active' : '' }}"><i class="fas fa-user-lock mr-1"></i> User access</button>
+        @if($canManageRoles)<button wire:click="selectTab('roles')" class="rbac-tab {{ $activeTab === 'roles' ? 'active' : '' }}"><i class="fas fa-users-cog mr-1"></i> Roles</button>@endif
+        @if($canManageCatalog)<button wire:click="selectTab('permissions')" class="rbac-tab {{ $activeTab === 'permissions' ? 'active' : '' }}"><i class="fas fa-key mr-1"></i> Permission catalog</button>@endif
+        @if($canManageRoles)<button wire:click="selectTab('role-permissions')" class="rbac-tab {{ $activeTab === 'role-permissions' ? 'active' : '' }}"><i class="fas fa-link mr-1"></i> Role permissions</button>@endif
+        @if($canAssignRoles)<button wire:click="selectTab('user-access')" class="rbac-tab {{ $activeTab === 'user-access' ? 'active' : '' }}"><i class="fas fa-user-lock mr-1"></i> Staff roles</button>@endif
     </nav>
 
     <div class="card rbac-card mb-4">
@@ -68,7 +68,7 @@
                     @forelse($roles as $role)
                         <div class="rbac-item mb-2 d-sm-flex justify-content-between align-items-center" wire:key="role-{{ $role->id }}">
                             <div class="mb-2 mb-sm-0"><strong>{{ $role->name }}</strong> <code>{{ $role->slug }}</code><div class="small text-muted">{{ $role->description ?: 'No description' }} · {{ $role->permissions_count }} permissions · {{ $role->users_count }} users</div></div>
-                            <div class="text-nowrap"><button wire:click="editRole({{ $role->id }})" class="btn btn-sm btn-outline-primary">Edit</button> <button wire:click="deleteRole({{ $role->id }})" onclick="confirm('Delete this role and all its assignments?') || event.stopImmediatePropagation()" class="btn btn-sm btn-outline-danger">Delete</button></div>
+                            @if($canManageCatalog || !in_array($role->slug, ['superadmin','admin','head','mentor','admission_officer','exam_officer','finance_officer','patron','teacher','guardian','staff'], true))<div class="text-nowrap"><button wire:click="editRole({{ $role->id }})" class="btn btn-sm btn-outline-primary">Edit</button> <button wire:click="deleteRole({{ $role->id }})" onclick="confirm('Delete this role and all its assignments?') || event.stopImmediatePropagation()" class="btn btn-sm btn-outline-danger">Delete</button></div>@else<span class="rbac-badge">Built-in role</span>@endif
                         </div>
                     @empty <div class="text-center text-muted py-4">No roles found. Create the first role.</div> @endforelse
                 </div></div>
@@ -82,6 +82,7 @@
                     <div class="form-group"><label class="rbac-label">Name</label><input wire:model="permissionName" class="form-control" placeholder="e.g. View reports">@error('permissionName')<small class="text-danger">{{ $message }}</small>@enderror</div>
                     <div class="form-group"><label class="rbac-label">Slug</label><input wire:model="permissionSlug" class="form-control" placeholder="e.g. view-reports">@error('permissionSlug')<small class="text-danger">{{ $message }}</small>@enderror</div>
                     <div class="form-group"><label class="rbac-label">Description</label><textarea wire:model="permissionDescription" class="form-control" rows="3"></textarea>@error('permissionDescription')<small class="text-danger">{{ $message }}</small>@enderror</div>
+                    <label class="d-flex align-items-start"><input wire:model="permissionSchoolAssignable" type="checkbox" class="mr-2 mt-1"><span><strong>School assignable</strong><small class="d-block text-muted">School admins may grant this permission through staff roles.</small></span></label>
                     <button class="btn btn-success" type="submit"><i class="fas fa-save mr-1"></i> {{ $permissionId ? 'Update' : 'Create' }}</button>
                     @if($permissionId)<button wire:click="resetPermissionForm" type="button" class="btn btn-light">Cancel</button>@endif
                 </div></form>
@@ -105,7 +106,11 @@
             </div></div></div>
             <div class="col-lg-8"><div class="card rbac-card"><div class="card-body">
                 <h3 class="h5 mb-3">Permissions for {{ optional($selectedRole)->name ?: 'selected role' }}</h3>
-                @if($selectedRole)
+                @if($selectedRole && $selectedRole->slug === 'superadmin')
+                    <p class="text-muted">Platform superadmins receive protected platform access. The superadmin permission set cannot be edited here.</p>
+                @elseif($selectedRole && !$canManageCatalog && in_array($selectedRole->slug, ['admin','head','mentor','admission_officer','exam_officer','finance_officer','patron','teacher','guardian','staff'], true))
+                    <p class="text-muted">This built-in role is maintained by the platform. Create a school role to customize access for staff.</p>
+                @elseif($selectedRole)
                     @forelse($permissions as $permission)
                         <label class="rbac-item mb-2 d-flex align-items-start" wire:key="role-permission-{{ $permission->id }}" style="cursor:pointer">
                             <input wire:click="toggleRolePermission({{ $permission->id }})" type="checkbox" class="rbac-toggle mt-1 mr-3" {{ $selectedRole->permissions->contains($permission->id) ? 'checked' : '' }}>
@@ -125,13 +130,13 @@
             <div class="col-lg-8">
                 @if($selectedUser)
                     <div class="card rbac-card mb-4"><div class="card-body">
-                        <h3 class="h5 mb-1">User roles</h3><p class="small text-muted">Database-backed roles assigned in addition to the legacy role.</p>
+                        <h3 class="h5 mb-1">User roles</h3><p class="small text-muted">Access is granted through these database-backed role assignments.</p>
                         @forelse($roles as $role)<label class="rbac-item mb-2 d-flex align-items-start" wire:key="user-role-{{ $role->id }}" style="cursor:pointer"><input wire:click="toggleUserRole({{ $role->id }})" type="checkbox" class="rbac-toggle mt-1 mr-3" {{ $selectedUser->accessRoles->contains($role->id) ? 'checked' : '' }}><span><strong>{{ $role->name }}</strong><span class="d-block small text-muted">{{ $role->permissions_count }} inherited permissions</span></span></label>@empty<p class="text-muted">No roles available.</p>@endforelse
                     </div></div>
-                    <div class="card rbac-card"><div class="card-body">
+                    @if($canManageCatalog)<div class="card rbac-card"><div class="card-body">
                         <h3 class="h5 mb-1">Direct permissions</h3><p class="small text-muted">These grants apply directly to this user, independently of roles.</p>
                         @forelse($permissions as $permission)<label class="rbac-item mb-2 d-flex align-items-start" wire:key="user-permission-{{ $permission->id }}" style="cursor:pointer"><input wire:click="toggleUserPermission({{ $permission->id }})" type="checkbox" class="rbac-toggle mt-1 mr-3" {{ $selectedUser->directPermissions->contains($permission->id) ? 'checked' : '' }}><span><strong>{{ $permission->name }}</strong><span class="d-block small text-muted">{{ $permission->slug }}</span></span></label>@empty<p class="text-muted">No permissions available.</p>@endforelse
-                    </div></div>
+                    </div></div>@endif
                 @else <div class="card rbac-card"><div class="card-body text-center text-muted py-5">Select a user to manage access.</div></div> @endif
             </div>
         </div>

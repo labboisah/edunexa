@@ -1,5 +1,5 @@
 <?php
-Route::middleware(['auth','verified', 'password'])
+Route::middleware(['auth','verified', 'password', 'permission:view-school-analytics'])
 ->namespace('Patron')
 ->name('patron.')->prefix('patron/')->group(function () {
 

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class View extends Component
 {
-    public function boot() { abort_unless(Auth::check() && (in_array(Auth::user()->role, ['finance_officer','patron'], true) || Auth::user()->hasPermission('manage-inventory')), 403); }
+    public function boot() { abort_unless(Auth::check() && Auth::user()->hasPermission('manage-inventory'), 403); }
     public $from_date;
     public $to_date;
     public $category_id;

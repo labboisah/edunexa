@@ -52,9 +52,7 @@
                         <a href="{{route('section.class.student.edit',[$sectionClassStudent->student->id])}}">
                             <button class="btn btn-secondary"><i class="fas fa-edit"></i>Edit</button>
                         </a>
-                        <a href="{{route('section.class.student.delete',[$sectionClassStudent->student->id])}}" onclick="return confirm('Are you sure, you want delete this student record')">
-                        <button class="btn btn-danger"><i class="fas fa-trash"></i>Delete</button>
-                        </a>
+                        <form action="{{route('section.class.student.delete',[$sectionClassStudent->student->id])}}" method="post" class="d-inline" onsubmit="return confirm('Are you sure, you want delete this student record')">@csrf @method('DELETE')<button class="btn btn-danger"><i class="fas fa-trash"></i>Delete</button></form>
                     </td>
                     
                 </tr>

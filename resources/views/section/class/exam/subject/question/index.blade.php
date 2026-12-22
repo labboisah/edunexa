@@ -41,9 +41,7 @@
                             <a href="{{route('dashboard.section.class.exam.subject.question.view',[$sectionClassSubject->sectionClass->id,$question->id])}}">
                                 <button class="btn btn-info">View</button>
                             </a>
-                            <a onclick="return confirm('Are you sure you want to delete this question')" href="{{route('dashboard.section.class.exam.subject.question.delete',[$sectionClassSubject->sectionClass->id,$question->id])}}">                            
-                               <button class="btn btn-danger">Delete</button>
-                            </a>
+                            <form method="POST" action="{{route('dashboard.section.class.exam.subject.question.delete',[$sectionClassSubject->sectionClass->id,$question->id])}}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this question')">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>
                         </td>
                     </tr>
             @endforeach

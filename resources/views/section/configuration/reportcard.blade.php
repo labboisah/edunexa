@@ -33,9 +33,7 @@
                                         <td>{{$affectiveTrait->name}}</td>
                                         <td class="text-center"><button class="btn btn-info" data-toggle="modal" data-target="#affectiveTrait_{{$affectiveTrait->id}}">Edit</button></td>
                                         <td class="text-center">
-                                            <a href="{{route('dashboard.section.configuration.reportcard.affectivetrait.delete',[$affectiveTrait->id])}}">    
-                                                <button class="btn btn-danger">Delete</button>
-                                            </a>
+                                            <form action="{{route('dashboard.section.configuration.reportcard.affectivetrait.delete',[$affectiveTrait->id])}}" method="post">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>
                                         </td>
                                     </tr>
                                     @include('section.configuration.affectivetrait.edit')
@@ -69,8 +67,7 @@
                                                             <td>{{$psychomotor->name}}</td>
                                                             <td class="text-center"><button class="btn btn-info" data-toggle="modal" data-target="#psychomotor_{{$psychomotor->id}}">Edit</button></td>
                                                             <td class="text-center">
-                                                            <a href="{{route('dashboard.section.configuration.reportcard.psychomotor.delete',[$psychomotor->id])}}">    
-                                                            <button class="btn btn-danger">Delete</button></a>
+                                                            <form action="{{route('dashboard.section.configuration.reportcard.psychomotor.delete',[$psychomotor->id])}}" method="post">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>
                                                         </td>
                                                         </tr>
                                                         @include('section.configuration.psychomotor.edit')
@@ -104,8 +101,7 @@
                                                     <td>{{$remarkScale->percent}}</td>
                                                     <td>{{$remarkScale->grade}}</td>
                                                     <td><button data-toggle="modal" data-target="#remark_{{$remarkScale->id}}" class="btn btn-secondary">Edit</button></td>
-                                                    <td><a href="{{route('dashboard.section.configuration.reportcard.remark.delete',$remarkScale->id)}}">
-                                                    <button onclick="return confirm('Are you sure, you want delete this remark')" class="btn btn-primary">Delete</button></a></td>
+                                                    <td><form action="{{route('dashboard.section.configuration.reportcard.remark.delete',$remarkScale->id)}}" method="post" onsubmit="return confirm('Are you sure, you want delete this remark')">@csrf @method('DELETE')<button class="btn btn-primary">Delete</button></form></td>
                                                 </tr>
                                                 @include('section.configuration.remark.edit')
                                                 @endforeach
@@ -137,8 +133,7 @@
                                                     <td>{{$gradeScale->from}}</td>
                                                     <td>{{$gradeScale->to}}</td>
                                                     <td><button data-toggle="modal" data-target="#grade_{{$gradeScale->id}}" class="btn btn-secondary">Edit</button></td>
-                                                    <td><a href="{{route('dashboard.section.configuration.reportcard.grade.delete',$gradeScale->id)}}">
-                                                    <button onclick="return confirm('Are you sure, you want delete this grade')" class="btn btn-primary">Delete</button></a></td>
+                                                    <td><form action="{{route('dashboard.section.configuration.reportcard.grade.delete',$gradeScale->id)}}" method="post" onsubmit="return confirm('Are you sure, you want delete this grade')">@csrf @method('DELETE')<button class="btn btn-primary">Delete</button></form></td>
                                                 </tr>
                                                 @include('section.configuration.grade.edit')
                                             @endforeach

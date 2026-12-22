@@ -24,7 +24,6 @@ class Users extends Component
     public $name = '';
     public $email = '';
     public $status = 'Active';
-    public $legacyRole = 'staff';
     public $password = '';
     public $password_confirmation = '';
     public $selectedRoles = [];
@@ -54,11 +53,11 @@ class Users extends Component
     public function editUser($id)
     {
         $user = User::with('accessRoles')->findOrFail($id);
+        abort_if($user->isSuperAdmin() && ! Auth::user()->isSuperAdmin(), 403);
         $this->userId = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
         $this->status = $user->status ?: 'Active';
-        $this->legacyRole = $user->role ?: 'staff';
         $this->selectedRoles = $user->accessRoles->pluck('id')->map(fn ($id) => (string) $id)->all();
         $this->password = '';
         $this->password_confirmation = '';
@@ -73,40 +72,64 @@ class Users extends Component
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->userId)],
             'status' => ['required', Rule::in(['Active', 'Inactive', 'Suspended'])],
-            'legacyRole' => ['required', Rule::in(['superadmin', 'admin', 'head', 'admission_officer', 'exam_officer', 'finance_officer', 'patron', 'teacher', 'guardian', 'staff'])],
             'selectedRoles' => ['array'],
             'selectedRoles.*' => ['integer', 'exists:roles,id'],
             'password' => [$editing ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        $selectedRoleIds = array_map('intval', $data['selectedRoles'] ?? []);
+        $existingUser = $editing ? User::with('accessRoles')->findOrFail($this->userId) : null;
+        abort_if($existingUser && $existingUser->isSuperAdmin() && ! Auth::user()->isSuperAdmin(), 403);
+        $roleAssignmentsChanged = ! $editing
+            ? count($selectedRoleIds) > 0
+            : $existingUser->accessRoles->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all() !== collect($selectedRoleIds)->sort()->values()->all();
+        if ($roleAssignmentsChanged && ! Auth::user()->hasPermission('assign-user-roles')) {
+            $this->addError('selectedRoles', 'You do not have permission to change staff role assignments.');
+            return;
+        }
+        if (! Auth::user()->isSuperAdmin() && Role::whereIn('id', $selectedRoleIds)->where('slug', 'superadmin')->exists()) {
+            $this->addError('selectedRoles', 'Only a platform superadmin may assign the superadmin role.');
+            return;
+        }
+        if ($editing && $existingUser->status === 'Active' && $existingUser->hasAccessRole('admin')
+            && ($data['status'] !== 'Active' || ! Role::whereIn('id', $selectedRoleIds)->where('slug', 'admin')->exists())) {
+            $activeAdmins = User::where('status', 'Active')->whereHas('accessRoles', fn ($query) => $query->where('slug', 'admin'))->count();
+            if ($activeAdmins <= 1) {
+                $this->addError('selectedRoles', 'At least one active school administrator must remain assigned.');
+                return;
+            }
+        }
+        if ($editing && $existingUser->isSuperAdmin()
+            && ($data['status'] !== 'Active' || ! Role::whereIn('id', $selectedRoleIds)->where('slug', 'superadmin')->exists())) {
+            $activeSuperadmins = User::where('status', 'Active')->whereHas('accessRoles', fn ($query) => $query->where('slug', 'superadmin'))->count();
+            if ($activeSuperadmins <= 1) {
+                $this->addError('status', 'At least one active platform superadmin must remain.');
+                return;
+            }
+        }
+
         if ($editing && (int) $this->userId === (int) Auth::id() && $data['status'] !== 'Active') {
             $this->addError('status', 'You cannot deactivate your own account.');
             return;
         }
-        $superadminRoleId = Role::where('slug', 'superadmin')->value('id');
-        if ($editing && (int) $this->userId === (int) Auth::id() && !in_array((string) $superadminRoleId, array_map('strval', $data['selectedRoles'] ?? []), true)) {
-            $this->addError('selectedRoles', 'You cannot remove your own superadmin role.');
-            return;
-        }
-
         $attributes = [
             'name' => $data['name'],
             'email' => $data['email'],
             'status' => $data['status'],
-            // Retained until the remaining legacy roles are migrated to database RBAC.
-            'role' => $data['legacyRole'],
         ];
         if ($data['password']) {
             $attributes['password'] = Hash::make($data['password']);
         }
 
         $user = $editing ? User::findOrFail($this->userId) : new User();
-        $user->fill($attributes);
+        $user->fill(collect($attributes)->except('status')->all());
+        $user->forceFill(['status' => $data['status']]);
         if (!$editing) {
+            $user->role = 'staff';
             $user->email_verified_at = now();
         }
         $user->save();
-        $user->accessRoles()->sync($data['selectedRoles'] ?? []);
+        $user->accessRoles()->sync($selectedRoleIds);
 
         $this->resetForm();
         session()->flash('success', $editing ? 'User updated successfully.' : 'User created successfully.');
@@ -120,6 +143,21 @@ class Users extends Component
         }
 
         $user = User::findOrFail($id);
+        abort_if($user->isSuperAdmin() && ! Auth::user()->isSuperAdmin(), 403, 'Only a platform superadmin may delete a superadmin account.');
+        if ($user->status === 'Active' && $user->isSuperAdmin()) {
+            $activeSuperadmins = User::where('status', 'Active')->whereHas('accessRoles', fn ($query) => $query->where('slug', 'superadmin'))->count();
+            if ($activeSuperadmins <= 1) {
+                session()->flash('error', 'At least one active platform superadmin must remain.');
+                return;
+            }
+        }
+        if ($user->status === 'Active' && $user->hasAccessRole('admin')) {
+            $activeAdmins = User::where('status', 'Active')->whereHas('accessRoles', fn ($query) => $query->where('slug', 'admin'))->count();
+            if ($activeAdmins <= 1) {
+                session()->flash('error', 'At least one active school administrator must remain.');
+                return;
+            }
+        }
         try {
             DB::transaction(function () use ($user) {
                 $user->accessRoles()->detach();
@@ -136,7 +174,6 @@ class Users extends Component
     {
         $this->reset(['userId', 'name', 'email', 'password', 'password_confirmation', 'selectedRoles', 'showForm']);
         $this->status = 'Active';
-        $this->legacyRole = 'staff';
         $this->resetValidation();
     }
 
@@ -155,7 +192,8 @@ class Users extends Component
 
         return view('livewire.configuration.users', [
             'users' => $users,
-            'roles' => Role::orderBy('name')->get(),
+            'roles' => Role::when(! Auth::user()->isSuperAdmin(), fn ($query) => $query->where('slug', '!=', 'superadmin'))
+                ->orderBy('name')->get(),
         ]);
     }
 }

@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class SyncLegacyRbac extends Command
@@ -37,6 +36,13 @@ class SyncLegacyRbac extends Command
         'manage-card-requests' => ['Manage card requests', 'Review, update, print and remove ID card requests'],
         'manage-material-collection' => ['Manage material collection', 'Select students and generate printable material collection sheets'],
         'manage-access-control' => ['Manage access control', 'Maintain roles and permissions'],
+        'manage-roles' => ['Manage staff roles', 'Create school roles and grant them school-assignable permissions'],
+        'assign-user-roles' => ['Assign staff roles', 'Assign school roles to staff accounts'],
+        'manage-permission-catalog' => ['Manage permission catalog', 'Create, edit, and retire permission definitions; platform superadmin only'],
+        'manage-school-settings' => ['Manage school settings', 'Maintain the public school welcome page and school identity settings'],
+        'export-school-data' => ['Export school data', 'Download the consolidated school database export'],
+        'view-sanitary-material' => ['View sanitary materials', 'View sanitary stock and usage records'],
+        'manage-sanitary-material' => ['Manage sanitary materials', 'Maintain sanitary items, stock, and usage'],
         'manage-calendar' => ['Manage calendar', 'Maintain academic sessions, terms and calendar settings'],
         'manage-teachers' => ['Manage teachers', 'Create, update and maintain teacher records'],
         'manage-subjects' => ['Manage subjects', 'Create, allocate and maintain subjects'],
@@ -71,18 +77,23 @@ class SyncLegacyRbac extends Command
     private const ROLE_PERMISSIONS = [
         'superadmin' => [], // Populated with every permission during synchronization.
         'admin' => [
-            'manage-users', 'manage-card-requests', 'manage-access-control',
-            'manage-calendar', 'manage-teachers', 'manage-sections', 'manage-subjects',
+            'manage-users', 'manage-card-requests', 'manage-access-control', 'manage-roles', 'assign-user-roles', 'manage-school-settings', 'export-school-data',
+            'manage-material-collection', 'manage-calendar', 'manage-teachers', 'manage-subjects',
             'manage-classes', 'manage-grading-scales', 'manage-remark-scales', 'manage-comments',
-            'manage-material-collection',
+            'manage-class-subjects', 'manage-class-teacher-allocation', 'manage-result-uploads',
+            'manage-sales', 'manage-rents', 'manage-students', 'send-notifications', 'manage-school-results',
+            'view-student-results', 'view-result-access-codes', 'manage-sections', 'manage-school-administration',
+            'manage-report-card-configuration', 'manage-admissions', 'manage-examinations', 'manage-fees',
+            'manage-payments', 'manage-inventory', 'view-school-analytics', 'manage-assigned-classes',
+            'manage-assessments', 'manage-scores', 'view-sanitary-material', 'manage-sanitary-material',
         ],
         'head' => [
             'send-notifications', 'manage-school-results', 'manage-sections', 'manage-school-administration', 'manage-report-card-configuration',
             'manage-teachers', 'manage-class-subjects', 'manage-class-teacher-allocation', 'manage-result-uploads', 'manage-inventory',
-            'manage-payments', 'manage-sales', 'manage-rents', 'manage-students', 'view-student-results', 'view-result-access-codes',
+            'manage-payments', 'manage-sales', 'manage-rents', 'manage-students', 'view-student-results', 'view-result-access-codes', 'view-sanitary-material',
         ],
         'admission_officer' => ['manage-admissions'],
-        'mentor' => [],
+        'mentor' => ['view-sanitary-material'],
         'exam_officer' => ['manage-examinations', 'view-student-results', 'view-result-access-codes'],
         'finance_officer' => ['manage-fees', 'manage-payments', 'manage-inventory'],
         // FinanceOfficerMiddleware explicitly accepts patrons, and the patron menu exposes finance/inventory reports.
@@ -119,7 +130,6 @@ class SyncLegacyRbac extends Command
             ['Permissions', count(self::PERMISSIONS), $newPermissions->count()],
             ['Role-permission grants', collect(self::ROLE_PERMISSIONS)->flatten()->count() + count(self::PERMISSIONS), 'Missing grants will be added'],
             ['Existing users', $legacyCounts->sum(), $usersWithoutMappedRole.' need a matching database role'],
-            ['Superadmin account', 1, User::where('email', 'isahlabbo@fayis.ng')->exists() ? 'Will be refreshed' : 'Will be created'],
         ]);
 
         $this->table(['Legacy role', 'Users', 'Mapped database role'], $legacyCounts->map(function ($total, $role) {
@@ -139,8 +149,19 @@ class SyncLegacyRbac extends Command
 
             $permissions = [];
             foreach (self::PERMISSIONS as $slug => [$name, $description]) {
-                $permissions[$slug] = Permission::updateOrCreate(['slug' => $slug], compact('name', 'description'));
+                $permissions[$slug] = Permission::updateOrCreate(['slug' => $slug], [
+                    'name' => $name,
+                    'description' => $description,
+                    'school_assignable' => $slug !== 'manage-permission-catalog',
+                ]);
             }
+
+            $catalogPermissionId = $permissions['manage-permission-catalog']->id;
+            DB::table('role_has_permissions')
+                ->where('permission_id', $catalogPermissionId)
+                ->where('role_id', '!=', $roles['superadmin']->id)
+                ->delete();
+            DB::table('model_has_permissions')->where('permission_id', $catalogPermissionId)->delete();
 
             $grantCount = 0;
             foreach (self::ROLE_PERMISSIONS as $roleSlug => $permissionSlugs) {
@@ -164,28 +185,13 @@ class SyncLegacyRbac extends Command
                 }
             });
 
-            $superadmin = User::updateOrCreate(
-                ['email' => 'isahlabbo@fayis.ng'],
-                [
-                    'name' => 'Isah Labbo',
-                    'password' => Hash::make('admin@1234'),
-                    'role' => 'superadmin',
-                    'status' => 'Active',
-                ]
-            );
-            $superadmin->forceFill(['email_verified_at' => now()])->save();
-            if (!$superadmin->accessRoles()->where('roles.id', $roles['superadmin']->id)->exists() || $superadmin->accessRoles()->count() !== 1) {
-                $superadmin->accessRoles()->sync([$roles['superadmin']->id]);
-                $userCount++;
-            }
-
             return ['grants' => $grantCount, 'users' => $userCount];
         });
 
         $this->newLine();
         $this->info('Legacy RBAC data synchronized successfully.');
         $this->line("Added {$result['grants']} role-permission grants and {$result['users']} user-role assignments.");
-        $this->comment('Existing custom roles, permissions and assignments were preserved; users.role was not changed.');
+        $this->comment('No user accounts or passwords were created. Existing custom roles, permissions and assignments were preserved; users.role was not changed.');
 
         return 0;
     }

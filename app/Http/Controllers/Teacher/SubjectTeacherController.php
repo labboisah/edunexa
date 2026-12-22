@@ -8,7 +8,10 @@ use App\Models\SectionClassSubjectTeacher;
 
 class SubjectTeacherController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     function index($sectionClassSubjectTeacherId) {
+        $this->assertAssignedSubjectTeacher((int) $sectionClassSubjectTeacherId);
         return view('teacher.subject.index', ['sectionClassSubjectTeacher' => SectionClassSubjectTeacher::find($sectionClassSubjectTeacherId)]);
     }
 }

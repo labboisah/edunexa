@@ -34,7 +34,9 @@ class ResultSearchController extends Controller
         
         if(!$error){
 
-            if($studentTerm->sectionClassStudent->student->guardian->status == 'pending'){
+            session(['result_access_student_term_id' => $studentTerm->id]);
+
+            if(optional($studentTerm->sectionClassStudent->student->guardian)->status === 'pending'){
                 return redirect()->route('result.guardian',[$studentTerm->id]);
             }else{
                 return redirect()->route('result.view',[$studentTerm->id]);
@@ -47,11 +49,14 @@ class ResultSearchController extends Controller
     }
 
     public function guardian($studentTermId) {
-        return view('auth.result.guardian',['studentTerm'=>SectionClassStudentTerm::find($studentTermId)]);
+        $studentTerm = $this->authorizedStudentTerm($studentTermId);
+        abort_unless($studentTerm->sectionClassStudent->student->guardian->status === 'pending', 403);
+        return view('auth.result.guardian',['studentTerm'=>$studentTerm]);
     }
 
     public function view($studentTermId) {
-        return view('auth.result.view',['studentTerm'=>SectionClassStudentTerm::find($studentTermId)]);
+        $studentTerm = $this->authorizedStudentTerm($studentTermId);
+        return view('auth.result.view',['studentTerm'=>$studentTerm]);
     }
 
     public function updateGuardian(Request $request, $guardianId, $studentTermId) {
@@ -60,7 +65,9 @@ class ResultSearchController extends Controller
             'phone'=>'required',
             'address'=>'required',
         ]);
-        $guardian = Guardian::find($guardianId);
+        $studentTerm = $this->authorizedStudentTerm($studentTermId);
+        abort_unless((int) $studentTerm->sectionClassStudent->student->guardian_id === (int) $guardianId, 403);
+        $guardian = Guardian::findOrFail($guardianId);
         $guardian->update([
             'name'=>$request->name,
             'email'=>$request->email,
@@ -70,5 +77,11 @@ class ResultSearchController extends Controller
         ]);
 
         return redirect()->route('result.view',[$studentTermId]);
+    }
+
+    private function authorizedStudentTerm($studentTermId)
+    {
+        abort_unless((string) session('result_access_student_term_id') === (string) $studentTermId, 403);
+        return SectionClassStudentTerm::findOrFail($studentTermId);
     }
 }

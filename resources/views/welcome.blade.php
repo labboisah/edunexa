@@ -6,6 +6,9 @@
   <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ filemtime(public_path('css/welcome.css')) }}">
+  @php($appTheme = app(\App\Http\Controllers\WelcomePageController::class)->theme())
+  <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
+  <style>:root { --theme-brand: {{ $appTheme['brand'] }}; --theme-accent: {{ $appTheme['accent'] }}; --theme-brand-contrast: {{ $appTheme['brand_contrast'] }}; }</style>
 </head><body style="--green: {{ $welcome['brand_color'] }}; --gold: {{ $welcome['accent_color'] }}">
 <header class="site-header"><nav class="navbar navbar-expand-lg navbar-light container" aria-label="Main navigation">
   <a class="navbar-brand" href="#home"><img src="{{ asset('images/welcome-logo.png') }}" alt="Edunexa"></a>

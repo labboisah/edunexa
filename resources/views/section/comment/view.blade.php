@@ -29,9 +29,7 @@
                             <td>{{$teacherComment->gender=='1' ? 'Male' : 'Female'}}</td>
                             <td><button data-toggle="modal" data-target="#remark_{{$teacherComment->id}}" class="btn btn-secondary">Edit</button></td>
                             <td>
-                            <a href="{{route('dashboard.comment.teacher.delete',$teacherComment->id)}}">
-                            <button onclick="return confirm('Are you sure you want to delete this teacher remark')" class="btn btn-danger">Delete</button>
-                            </a></td>
+                            <form action="{{route('dashboard.comment.teacher.delete',$teacherComment->id)}}" method="post" onsubmit="return confirm('Are you sure you want to delete this teacher remark')">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form></td>
                         </tr>
                         @include('section.comment.teacherCommentEdit')
                     @endforeach
@@ -61,9 +59,7 @@
                             <td>{{$headTeacherComment->gender=='1' ? 'Male' : 'Female'}}</td>
                             <td><button data-toggle="modal" data-target="#headTeacherRemark_{{$headTeacherComment->id}}" class="btn btn-secondary">Edit</button></td>
                             <td>
-                            <a href="{{route('dashboard.comment.headteacher.delete',$headTeacherComment->id)}}">
-                            <button onclick="return confirm('Are you sure you want to delete this head teacher remark')" class="btn btn-danger">Delete</button>
-                            </a></td>
+                            <form action="{{route('dashboard.comment.headteacher.delete',$headTeacherComment->id)}}" method="post" onsubmit="return confirm('Are you sure you want to delete this head teacher remark')">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form></td>
                         </tr>
                         @include('section.comment.headTeacherCommentEdit')
                     @endforeach

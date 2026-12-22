@@ -44,7 +44,7 @@
                     <td>{{$payment->date}}</td>
                     <td>
                         <button data-toggle="modal" data-target="#edit_{{$payment->id}}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-pen"></i></button>
-                        <a href="{{route('finance.payments.delete', [$payment->id])}}" onclick="return confirm('Are you sure you want delete this payment?')" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+                        <form action="{{route('finance.payments.delete', [$payment->id])}}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want delete this payment?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
                         <a href="{{route('finance.payments.receipt', [$payment->id])}}" class="btn btn-sm btn-outline-success"><i class="fas fa-receipt"></i></a>
                     </td>
                 </tr>

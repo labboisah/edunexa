@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'FATIMA YAHAYA INTERNATIONAL SCHOOL'),
 
+    'installation' => strtolower((string) env('APP_INSTALLATION', 'demo')),
+
     'title' => env('APP_TITLE', 'FAYIS'),
 
     'motto' => env('APP_MOTTO', 'Knowledge is Light'),

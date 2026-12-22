@@ -51,7 +51,7 @@
                                 </tr>
                             </table>
                             <a href="{{route('dashboard.section.class.subject.result.summary.detail',[$result->id])}}"<button class="btn btn-primary">View Detail</button></a>
-                            <a href="{{route('dashboard.section.class.subject.result.summary.delete',[$result->id])}}"<button class="btn btn-danger">Delete</button></a>
+                            <form method="POST" action="{{route('dashboard.section.class.subject.result.summary.delete',[$result->id])}}" class="d-inline">@csrf @method('DELETE')<button class="btn btn-danger">Delete</button></form>
                         </div>
                     </div>
                </div>

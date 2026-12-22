@@ -21,6 +21,7 @@ class AccessControl extends Component
     public $permissionName = '';
     public $permissionSlug = '';
     public $permissionDescription = '';
+    public $permissionSchoolAssignable = true;
     public $selectedRoleId;
     public $selectedUserId;
 
@@ -28,7 +29,12 @@ class AccessControl extends Component
 
     public function boot()
     {
-        abort_unless(Auth::check() && Auth::user()->status === 'Active' && Auth::user()->hasPermission('manage-access-control'), 403);
+        $user = Auth::user();
+        abort_unless($user && $user->status === 'Active' && (
+            $user->isSuperAdmin()
+            || $user->hasPermission('manage-roles')
+            || $user->hasPermission('assign-user-roles')
+        ), 403);
     }
 
     public function mount($activeTab = 'roles')
@@ -41,6 +47,13 @@ class AccessControl extends Component
     public function selectTab($tab)
     {
         abort_unless(in_array($tab, ['roles', 'permissions', 'role-permissions', 'user-access'], true), 404);
+        if ($tab === 'permissions') {
+            $this->authorizePermissionCatalog();
+        } elseif (in_array($tab, ['roles', 'role-permissions'], true)) {
+            $this->authorizeRoleManagement();
+        } else {
+            $this->authorizeRoleAssignment();
+        }
         $this->activeTab = $tab;
         $this->search = '';
         $this->resetValidation();
@@ -62,11 +75,20 @@ class AccessControl extends Component
 
     public function saveRole()
     {
+        $this->authorizeRoleManagement();
         $data = $this->validate([
             'roleName' => 'required|string|max:100|unique:roles,name,'.($this->roleId ?: 'NULL'),
             'roleSlug' => 'required|alpha_dash|max:100|unique:roles,slug,'.($this->roleId ?: 'NULL'),
             'roleDescription' => 'nullable|string|max:1000',
         ]);
+
+        if ($this->roleId) {
+            $existingRole = Role::findOrFail($this->roleId);
+            abort_unless(Str::lower($data['roleSlug']) === $existingRole->slug, 422, 'Role slugs cannot be changed after creation.');
+            abort_if(! Auth::user()->isSuperAdmin() && $this->isReservedRoleSlug($existingRole->slug), 403, 'This built-in role can only be changed by a platform superadmin.');
+        } elseif (! Auth::user()->isSuperAdmin()) {
+            abort_if($this->isReservedRoleSlug(Str::lower($data['roleSlug'])), 403, 'This built-in role can only be changed by a platform superadmin.');
+        }
 
         Role::updateOrCreate(['id' => $this->roleId], [
             'name' => $data['roleName'],
@@ -79,7 +101,9 @@ class AccessControl extends Component
 
     public function editRole($id)
     {
+        $this->authorizeRoleManagement();
         $role = Role::findOrFail($id);
+        abort_if(! Auth::user()->isSuperAdmin() && $this->isReservedRoleSlug($role->slug), 403);
         $this->roleId = $role->id;
         $this->roleName = $role->name;
         $this->roleSlug = $role->slug;
@@ -88,7 +112,10 @@ class AccessControl extends Component
 
     public function deleteRole($id)
     {
-        Role::findOrFail($id)->delete();
+        $this->authorizeRoleManagement();
+        $role = Role::findOrFail($id);
+        abort_if($this->isReservedRoleSlug($role->slug), 403, 'Built-in roles cannot be deleted.');
+        $role->delete();
         if ((int) $this->selectedRoleId === (int) $id) {
             $this->selectedRoleId = optional(Role::orderBy('name')->first())->id;
         }
@@ -104,16 +131,24 @@ class AccessControl extends Component
 
     public function savePermission()
     {
+        $this->authorizePermissionCatalog();
         $data = $this->validate([
             'permissionName' => 'required|string|max:100|unique:permissions,name,'.($this->permissionId ?: 'NULL'),
             'permissionSlug' => 'required|alpha_dash|max:100|unique:permissions,slug,'.($this->permissionId ?: 'NULL'),
             'permissionDescription' => 'nullable|string|max:1000',
+            'permissionSchoolAssignable' => 'required|boolean',
         ]);
+
+        if ($this->permissionId) {
+            $existingPermission = Permission::findOrFail($this->permissionId);
+            abort_unless(Str::lower($data['permissionSlug']) === $existingPermission->slug, 422, 'Permission slugs are referenced by application code and cannot be changed after creation.');
+        }
 
         Permission::updateOrCreate(['id' => $this->permissionId], [
             'name' => $data['permissionName'],
             'slug' => Str::lower($data['permissionSlug']),
             'description' => $data['permissionDescription'] ?: null,
+            'school_assignable' => (bool) $data['permissionSchoolAssignable'] && Str::lower($data['permissionSlug']) !== 'manage-permission-catalog',
         ]);
         $this->resetPermissionForm();
         session()->flash('success', 'Permission saved successfully.');
@@ -121,15 +156,19 @@ class AccessControl extends Component
 
     public function editPermission($id)
     {
+        $this->authorizePermissionCatalog();
         $permission = Permission::findOrFail($id);
         $this->permissionId = $permission->id;
         $this->permissionName = $permission->name;
         $this->permissionSlug = $permission->slug;
         $this->permissionDescription = $permission->description;
+        $this->permissionSchoolAssignable = (bool) $permission->school_assignable;
     }
 
     public function deletePermission($id)
     {
+        $this->authorizePermissionCatalog();
+        abort_if(Permission::whereKey($id)->where('slug', 'manage-permission-catalog')->exists(), 403, 'The permission-catalog authority cannot be deleted.');
         Permission::findOrFail($id)->delete();
         $this->resetPermissionForm();
         session()->flash('success', 'Permission and its assignments were removed.');
@@ -137,24 +176,52 @@ class AccessControl extends Component
 
     public function resetPermissionForm()
     {
+        $this->authorizePermissionCatalog();
         $this->reset(['permissionId', 'permissionName', 'permissionSlug', 'permissionDescription']);
+        $this->permissionSchoolAssignable = true;
         $this->resetValidation();
     }
 
     public function toggleRolePermission($permissionId)
     {
+        $this->authorizeRoleManagement();
         $role = Role::findOrFail($this->selectedRoleId);
-        $role->permissions()->toggle($permissionId);
+        abort_if($role->slug === 'superadmin', 403, 'Superadmin receives platform access through its protected role.');
+        abort_if(! Auth::user()->isSuperAdmin() && $this->isReservedRoleSlug($role->slug), 403);
+        $permission = Permission::findOrFail($permissionId);
+        abort_unless($permission->school_assignable, 403, 'This permission is not assignable to school roles.');
+        $role->permissions()->toggle($permission->id);
     }
 
     public function toggleUserRole($roleId)
     {
-        User::findOrFail($this->selectedUserId)->accessRoles()->toggle($roleId);
+        $this->authorizeRoleAssignment();
+        $user = User::with('accessRoles')->findOrFail($this->selectedUserId);
+        $role = Role::findOrFail($roleId);
+        abort_if($user->isSuperAdmin() && ! Auth::user()->isSuperAdmin(), 403, 'Only a platform superadmin may change a superadmin account.');
+        abort_if($role->slug === 'superadmin' && ! Auth::user()->isSuperAdmin(), 403);
+
+        $currentlyAssigned = $user->accessRoles->contains('id', $role->id);
+        if ($currentlyAssigned && $role->slug === 'superadmin' && $user->status === 'Active') {
+            $activeSuperadmins = User::where('status', 'Active')->whereHas('accessRoles', fn ($query) => $query->where('slug', 'superadmin'))->count();
+            abort_if($activeSuperadmins <= 1, 422, 'At least one active platform superadmin must remain assigned.');
+        }
+        if ($currentlyAssigned && $role->slug === 'admin' && $user->status === 'Active') {
+            $activeAdmins = User::where('status', 'Active')->whereHas('accessRoles', function ($query) {
+                $query->where('slug', 'admin');
+            })->count();
+            abort_if($activeAdmins <= 1, 422, 'At least one active school administrator must remain assigned.');
+        }
+
+        $user->accessRoles()->toggle($role->id);
     }
 
     public function toggleUserPermission($permissionId)
     {
-        User::findOrFail($this->selectedUserId)->directPermissions()->toggle($permissionId);
+        $this->authorizePermissionCatalog();
+        $permission = Permission::findOrFail($permissionId);
+        abort_unless($permission->school_assignable, 403, 'Platform-only permissions cannot be assigned directly.');
+        User::findOrFail($this->selectedUserId)->directPermissions()->toggle($permission->id);
     }
 
     public function render()
@@ -164,6 +231,7 @@ class AccessControl extends Component
             ->when($term, fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('slug', 'like', "%{$term}%"))
             ->orderBy('name')->get();
         $permissions = Permission::withCount('roles')
+            ->when(! Auth::user()->isSuperAdmin(), fn ($query) => $query->where('school_assignable', true))
             ->when($term, fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('slug', 'like', "%{$term}%"))
             ->orderBy('name')->get();
         $users = User::when($term, fn ($query) => $query->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"))
@@ -172,6 +240,35 @@ class AccessControl extends Component
         $selectedRole = $this->selectedRoleId ? Role::with('permissions')->find($this->selectedRoleId) : null;
         $selectedUser = $this->selectedUserId ? User::with(['accessRoles.permissions', 'directPermissions'])->find($this->selectedUserId) : null;
 
-        return view('livewire.configuration.access-control', compact('roles', 'permissions', 'users', 'selectedRole', 'selectedUser'));
+        $canManageCatalog = Auth::user()->isSuperAdmin();
+        $canManageRoles = $canManageCatalog || Auth::user()->hasPermission('manage-roles');
+        $canAssignRoles = $canManageCatalog || Auth::user()->hasPermission('assign-user-roles');
+
+        return view('livewire.configuration.access-control', compact('roles', 'permissions', 'users', 'selectedRole', 'selectedUser', 'canManageCatalog', 'canManageRoles', 'canAssignRoles'));
+    }
+
+    private function authorizePermissionCatalog(): void
+    {
+        abort_unless(Auth::check() && Auth::user()->status === 'Active' && Auth::user()->isSuperAdmin(), 403);
+    }
+
+    private function authorizeRoleManagement(): void
+    {
+        abort_unless(Auth::check() && Auth::user()->status === 'Active'
+            && (Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('manage-roles')), 403);
+    }
+
+    private function authorizeRoleAssignment(): void
+    {
+        abort_unless(Auth::check() && Auth::user()->status === 'Active'
+            && (Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('assign-user-roles')), 403);
+    }
+
+    private function isReservedRoleSlug(string $slug): bool
+    {
+        return in_array($slug, [
+            'superadmin', 'admin', 'head', 'mentor', 'admission_officer', 'exam_officer',
+            'finance_officer', 'patron', 'teacher', 'guardian', 'staff',
+        ], true);
     }
 }

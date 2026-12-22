@@ -26,7 +26,7 @@
                                 <td>{{$sectionClassFeeItem->term->name}}</td>
                                 <td>
                                     <button data-toggle="modal" data-target="#edit_{{$sectionClassFeeItem->id}}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-pen"></i></button>
-                                    <a href="{{route('finance.fees.deleteItem', [$sectionClassFeeItem->id])}}" onclick="return confirm('Are you sure you want delete this fees item?')" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+                                    <form action="{{route('finance.fees.deleteItem', [$sectionClassFeeItem->id])}}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want delete this fees item?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
                                 </td>
                             </tr>
                             

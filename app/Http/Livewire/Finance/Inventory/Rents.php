@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Rents extends Component
 {
-    public function boot() { abort_unless(Auth::check() && (Auth::user()->role === 'finance_officer' || Auth::user()->hasPermission('manage-rents')), 403); }
+    public function boot() { abort_unless(Auth::check() && (Auth::user()->hasPermission('manage-rents') || Auth::user()->hasPermission('manage-inventory')), 403); }
     public $teacher_id;
     public $item_id;
     public $quantity = 1;

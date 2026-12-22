@@ -1,17 +1,7 @@
 @php
     $user = Auth::user();
     $user->loadMissing(['accessRoles.permissions', 'directPermissions']);
-    $rolePriority = ['head', 'admin', 'mentor', 'admission_officer', 'exam_officer', 'finance_officer', 'patron', 'teacher', 'guardian', 'staff'];
-    $roleLabels = [
-        'admin' => 'Administrator', 'head' => 'Head of School', 'mentor' => 'Mentor', 'admission_officer' => 'Admissions',
-        'exam_officer' => 'Examinations', 'finance_officer' => 'Finance', 'patron' => 'Patron',
-        'teacher' => 'Teacher', 'guardian' => 'Guardian', 'staff' => 'Staff',
-    ];
-    $portalRoles = collect($rolePriority)->filter(fn ($role) => $user->usesRole($role));
-    if ($portalRoles->isEmpty() && $user->role) $portalRoles->push($user->role);
-    $portalRoles = $portalRoles->unique()->values();
-    $roleLabel = $portalRoles->map(fn ($role) => $roleLabels[$role] ?? ucwords(str_replace('_', ' ', $role)))->join(' / ');
-    $hasFinancePortal = $portalRoles->contains(fn ($role) => in_array($role, ['finance_officer', 'patron'], true));
+    $roleLabel = $user->accessRoles->pluck('name')->join(' / ') ?: 'Account';
 @endphp
 
 <header class="portal-mobile-bar">
@@ -25,7 +15,7 @@
     <nav>
         <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
 
-        @if($portalRoles->contains('admin'))
+        @if($user->hasAnyPermission('manage-users', 'manage-card-requests', 'manage-material-collection', 'manage-calendar', 'manage-teachers', 'manage-sections', 'manage-subjects', 'manage-classes', 'manage-assessments', 'manage-scores', 'manage-school-results', 'manage-grading-scales', 'manage-remark-scales', 'manage-comments', 'manage-roles', 'assign-user-roles') || $user->isSuperAdmin())
             <div class="portal-nav-title">Administration</div>
             @if($user->hasPermission('manage-users'))
                 <a href="{{ route('configuration.users.index') }}"><i class="fas fa-users"></i><span>User Management</span></a>
@@ -55,17 +45,18 @@
                 </div></details>
             @endif
 
-            @if($user->hasPermission('manage-access-control'))
+            @if($user->hasPermission('manage-roles') || $user->hasPermission('assign-user-roles') || $user->isSuperAdmin())
                 <div class="portal-nav-title">Security</div>
                 <details><summary><span><i class="fas fa-shield-alt"></i> Access Control</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
-                    <a href="{{ route('configuration.role.index') }}"><i class="fas fa-users-cog"></i><span>Roles</span></a>
-                    <a href="{{ route('configuration.permission.index') }}"><i class="fas fa-key"></i><span>Permissions</span></a>
-                    <a href="{{ route('configuration.role.permissions') }}"><i class="fas fa-link"></i><span>Role Permissions</span></a>
+                    @if($user->hasPermission('manage-roles') || $user->isSuperAdmin())<a href="{{ route('configuration.role.index') }}"><i class="fas fa-users-cog"></i><span>Roles</span></a>@endif
+                    @if($user->isSuperAdmin())<a href="{{ route('configuration.permission.index') }}"><i class="fas fa-key"></i><span>Permission Catalog</span></a>@endif
+                    @if($user->hasPermission('manage-roles') || $user->isSuperAdmin())<a href="{{ route('configuration.role.permissions') }}"><i class="fas fa-link"></i><span>Role Permissions</span></a>@endif
+                    @if($user->hasPermission('assign-user-roles') || $user->isSuperAdmin())<a href="{{ route('configuration.permission.users') }}"><i class="fas fa-user-lock"></i><span>Staff Roles</span></a>@endif
                 </div></details>
             @endif
         @endif
 
-        @if($portalRoles->contains('head'))
+        @if($user->hasPermission('manage-teachers') || $user->hasPermission('manage-class-teacher-allocation') || $user->hasPermission('manage-class-subjects') || $user->hasPermission('manage-students') || $user->hasPermission('manage-result-uploads') || $user->hasPermission('view-student-results') || $user->hasPermission('manage-payments') || $user->hasPermission('manage-inventory'))
             <div class="portal-nav-title">Academic oversight</div>
             @if($user->hasPermission('manage-teachers') || $user->hasPermission('manage-class-teacher-allocation') || $user->hasPermission('manage-class-subjects'))
                 <details><summary><span><i class="fas fa-chalkboard-teacher"></i> Teachers</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
@@ -83,7 +74,7 @@
             @if($user->hasPermission('view-student-results'))<a class="{{ request()->routeIs('exam.student-results.*') ? 'active' : '' }}" href="{{ route('exam.student-results.index') }}"><i class="fas fa-file-pdf"></i><span>Student Results</span></a>@endif
             @if($user->hasPermission('view-result-access-codes'))<a class="{{ request()->routeIs('exam.result-access-codes.*') ? 'active' : '' }}" href="{{ route('exam.result-access-codes.index') }}"><i class="fas fa-key"></i><span>Result Access Code</span></a>@endif
 
-            @unless($hasFinancePortal)
+            @if($user->hasPermission('manage-payments') || $user->hasPermission('manage-sales') || $user->hasPermission('manage-rents') || $user->hasPermission('manage-inventory'))
                 <div class="portal-nav-title">Finance & resources</div>
                 <details><summary><span><i class="fas fa-wallet"></i> Finance</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
                     @if($user->hasPermission('manage-payments'))<a href="{{ route('finance.payments.report') }}"><i class="fas fa-credit-card"></i><span>Payments</span></a>@endif
@@ -92,10 +83,10 @@
                     @if($user->hasPermission('manage-rents'))<a href="{{ route('finance.inventory.rents') }}"><i class="fas fa-hand-holding"></i><span>Rents</span></a>@endif
                 </div></details>
                 @if($user->hasPermission('manage-inventory'))<a href="{{ route('finance.inventory.view') }}"><i class="fas fa-boxes"></i><span>Inventory</span></a>@endif
-            @endunless
+            @endif
         @endif
 
-        @if($portalRoles->contains('admission_officer') && $user->hasPermission('manage-admissions'))
+        @if($user->hasPermission('manage-admissions'))
             <div class="portal-nav-title">Admissions</div>
             <a class="{{ request()->routeIs('admission.applications') ? 'active' : '' }}" href="{{ route('admission.applications') }}"><i class="fas fa-file-signature"></i><span>Applications</span></a>
             <a class="{{ request()->routeIs('admission.approvals') ? 'active' : '' }}" href="{{ route('admission.approvals') }}"><i class="fas fa-user-check"></i><span>Admission</span></a>
@@ -104,7 +95,7 @@
             <a class="{{ request()->routeIs('admission.guardians') ? 'active' : '' }}" href="{{ route('admission.guardians') }}"><i class="fas fa-people-roof"></i><span>Guardians</span></a>
         @endif
 
-        @if($portalRoles->contains('exam_officer') && ($user->hasPermission('manage-examinations') || $user->hasPermission('manage-result-uploads')))
+        @if($user->hasPermission('manage-examinations') || $user->hasPermission('manage-result-uploads'))
             <div class="portal-nav-title">Examinations</div>
             <a href="{{ route('exam.upload.report') }}"><i class="fas fa-chart-bar"></i><span>Upload Report</span></a>
             <a href="{{ route('exam.upload.class.report') }}"><i class="fas fa-school"></i><span>Class Report</span></a>
@@ -112,9 +103,8 @@
             @if($user->hasPermission('view-result-access-codes'))<a class="{{ request()->routeIs('exam.result-access-codes.*') ? 'active' : '' }}" href="{{ route('exam.result-access-codes.index') }}"><i class="fas fa-key"></i><span>Result Access Code</span></a>@endif
         @endif
 
-        @if($hasFinancePortal)
+        @if($user->hasPermission('manage-fees') || $user->hasPermission('manage-payments') || $user->hasPermission('manage-inventory') || $user->hasPermission('manage-sales') || $user->hasPermission('manage-rents'))
             <div class="portal-nav-title">Finance</div>
-            @if($portalRoles->contains('finance_officer'))
                 @if($user->hasPermission('manage-fees'))
                 <a href="{{ route('finance.fee-settings') }}"><i class="fas fa-money-check-alt"></i><span>Fees Setting</span></a>
                 @endif
@@ -130,15 +120,14 @@
                     @endforeach
                 </div></details>
                 @endif
-            @endif
             @if($user->hasPermission('manage-payments'))
             <details><summary><span><i class="fas fa-chart-line"></i> Payment Reports</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
                 <a href="{{ route('finance.payments.report') }}"><i class="fas fa-chart-pie"></i><span>Payments</span></a>
                 <a href="{{ route('finance.payments.unpaid') }}"><i class="fas fa-exclamation-circle"></i><span>Unpaid Fees</span></a>
-                @if($portalRoles->contains('head') || $portalRoles->contains('patron'))<a href="{{ route('finance.advance-payments.monitor') }}"><i class="fas fa-binoculars"></i><span>Advance Payment Monitor</span></a>@endif
+                <a href="{{ route('finance.advance-payments.monitor') }}"><i class="fas fa-binoculars"></i><span>Advance Payment Monitor</span></a>
             </div></details>
             @endif
-            @if($portalRoles->contains('finance_officer') && $user->hasPermission('manage-payments'))<a href="{{ route('finance.activity-report') }}"><i class="fas fa-clipboard-list"></i><span>Activity Report</span></a>@endif
+            @if($user->hasPermission('manage-payments'))<a href="{{ route('finance.activity-report') }}"><i class="fas fa-clipboard-list"></i><span>Activity Report</span></a>@endif
             @if($user->hasPermission('manage-inventory'))
             <details><summary><span><i class="fas fa-boxes"></i> Inventory</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
                 <a href="{{ route('finance.inventory.view') }}"><i class="fas fa-box"></i><span>Items</span></a>
@@ -149,10 +138,10 @@
                 <a href="{{ route('finance.inventory.reconcile') }}"><i class="fas fa-balance-scale"></i><span>Stock Reconciliation</span></a>
             </div></details>
             @endif
-            @if($portalRoles->contains('patron') && $user->hasPermission('view-school-analytics'))<details><summary><span><i class="fas fa-chart-pie"></i> Statistics</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu"><a href="{{ route('patron.statistics.students') }}"><i class="fas fa-user-graduate"></i><span>Students</span></a><a href="{{ route('patron.statistics.teachers') }}"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a></div></details>@endif
+            @if($user->hasPermission('view-school-analytics'))<details><summary><span><i class="fas fa-chart-pie"></i> Statistics</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu"><a href="{{ route('patron.statistics.students') }}"><i class="fas fa-user-graduate"></i><span>Students</span></a><a href="{{ route('patron.statistics.teachers') }}"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a></div></details>@endif
         @endif
 
-        @if($portalRoles->contains('teacher') && $user->teacher)
+        @if($user->hasPermission('manage-assigned-classes') && $user->teacher)
             <div class="portal-nav-title">Teaching</div>
             <details><summary><span><i class="fas fa-book"></i> My Subjects</span><i class="fas fa-chevron-down portal-chevron"></i></summary><div class="portal-submenu">
                 @foreach(App\Models\SectionClassSubjectTeacher::where('teacher_id', $user->teacher->id)->with('sectionClassSubject.subject')->get() as $subject)

@@ -9,11 +9,15 @@ use App\Models\SectionClassStudentTermAccessment;
 
 class AttendanceController extends Controller
 {
+    use EnsuresTeacherAssignment;
+
     public function index($classId) {
+        $this->assertAssignedClass((int) $classId);
         return view('teacher.class.attendance.index',['sectionClass'=>SectionClass::find($classId)]);
     }
 
     public function update(Request $request, $assessmentId) {
+        $this->assertAssignedAssessment((int) $assessmentId);
         $assessment = SectionClassStudentTermAccessment::find($assessmentId);
         if($request->days_school_open == ($request->days_present+$request->days_absent)){
         $assessment->update([

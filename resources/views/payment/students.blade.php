@@ -38,7 +38,7 @@
                             <a href="{{route('payment.receipt', [$invoice->id])}}"><button class="btn btn-sm btn-success"><i class="fas fa-print"></i> Receipt</button></a>
                         @endif
                     @else
-                        <a href="{{route('payment.generate.invoice', [$sectionClassStudent->id])}}"><button class="btn btn-sm btn-primary">Generate Invoice</button></a>
+                        <form action="{{route('payment.generate.invoice', [$sectionClassStudent->id])}}" method="post" class="d-inline">@csrf<button class="btn btn-sm btn-primary">Generate Invoice</button></form>
                     @endif
                     </td>
                 </tr>

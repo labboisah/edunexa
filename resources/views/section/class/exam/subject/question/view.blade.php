@@ -26,9 +26,7 @@
                             <tr>
                                 <td>{{$option->name}}</td>
                                 <td>{{$option->value}}</td>
-                                <td><a onclick="return confirm('are you sure you want to delete this Option')" href="{{route('dashboard.section.class.exam.question.delete.option',[
-                                $question->examSubjectQuestionSection->sectionclassSubject->sectionClass->id, $option->id])}}">
-                                <button class="btn btn-danger"><b>x</b></button></a></td>
+                                <td><form method="POST" action="{{route('dashboard.section.class.exam.question.delete.option',[$question->examSubjectQuestionSection->sectionclassSubject->sectionClass->id, $option->id])}}" onsubmit="return confirm('are you sure you want to delete this Option')">@csrf @method('DELETE')<button class="btn btn-danger"><b>x</b></button></form></td>
                             </tr>
                         @endforeach
                     </table>
@@ -38,9 +36,7 @@
                 <td>
                     <ol>
                     @foreach($question->questionItems as $questionItem)
-                        <li>{{$questionItem->name}} <a onclick="return confirm('are you sure you want to delete this Item')" href="{{route('dashboard.section.class.exam.question.delete.item',[
-                                $question->examSubjectQuestionSection->sectionclassSubject->sectionClass->id, $questionItem->id])}}">
-                                <button class="btn btn-danger"><b>x</b></button></a></li> 
+                        <li>{{$questionItem->name}} <form method="POST" action="{{route('dashboard.section.class.exam.question.delete.item',[$question->examSubjectQuestionSection->sectionclassSubject->sectionClass->id, $questionItem->id])}}" class="d-inline" onsubmit="return confirm('are you sure you want to delete this Item')">@csrf @method('DELETE')<button class="btn btn-danger"><b>x</b></button></form></li>
                     @endforeach
                     </ol>
                     <button data-toggle="modal" data-target="#item_{{$question->id}}" class="btn btn-secondary"><b>+</b></button>

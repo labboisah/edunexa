@@ -100,7 +100,7 @@
     
 </div>
     <!-- BACK -->
-@if(Auth::user()->role == 'admin')    
+@if(Auth::user()->hasPermission('manage-users'))
 
   <button id="print-btn" onclick="printCard()">Print ID Card</button>
 
