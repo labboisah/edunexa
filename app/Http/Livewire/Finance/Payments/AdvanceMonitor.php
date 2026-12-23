@@ -21,6 +21,7 @@ class AdvanceMonitor extends Component
     public function boot()
     {
         abort_unless(Auth::check() && Auth::user()->hasPermission('manage-payments'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('finance-and-fees');
     }
 
     public function updatingSearch() { $this->resetPage(); }

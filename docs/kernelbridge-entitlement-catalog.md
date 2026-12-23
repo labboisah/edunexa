@@ -13,7 +13,7 @@ The publisher validates the payload with the installed KernelBridge client, then
 
 ## Modules and route access
 
-The implemented modules are `core-school-operations`, `admission-and-enrollment`, `academic-records-and-results`, `finance-and-fees`, `inventory-and-stock-control`, and `learning-programmes`. Each module has an `edunexa.module.<module-slug>` capability and feature capabilities under `edunexa.feature.<module-slug>.<feature-key>`. Route middleware `edunexa.module:<module-slug>` checks the active license grant. Existing permission middleware still decides which staff role can use a route; a route is usable only when both checks pass.
+The implemented modules are `core-school-operations`, `admission-and-enrollment`, `academic-records-and-results`, `finance-and-fees`, `inventory-and-stock-control`, and `learning-programmes`. Each module has an `edunexa.module.<module-slug>` capability and feature capabilities under `edunexa.feature.<module-slug>.<feature-key>`. Route middleware `edunexa.module:<module-slug>` checks the active license grant, and Livewire components recheck their module grant on every request. Existing permission middleware still decides which staff role can use a route; a route is usable only when both checks pass.
 
 Revision 2 publishes definitions for ten roadmap modules, and revision 3 adds the notification module:
 
@@ -33,13 +33,13 @@ Revision 2 publishes definitions for ten roadmap modules, and revision 3 adds th
 
 Revision 4 adds `learning-programmes`, which covers the school programme catalogue and assigning subjects to programmes. The initial programme records are Islamiyya, Western, and Vocational; schools can add their own programme names. Subject records have an optional programme association, so existing subjects remain valid until an administrator classifies them.
 
-KernelBridge's catalog schema has no readiness/status field. These definitions allow plan builders to see the planned capability keys, but publication alone does not implement the workflows or gate their routes. Do not add these module grants to customer plans until each module is implemented, reviewed, and its route and permission checks are connected. Vocational programme routes exist in EduNexa today; keep its plan capability disabled until its implementation is reviewed end-to-end.
+KernelBridge's catalog schema has no readiness/status field. These definitions allow plan builders to see the planned capability keys, but publication alone does not implement the workflows. Do not add these module grants to customer plans until each module is implemented and reviewed. Vocational programme routes exist in EduNexa today and are gated by their module grant; keep the capability disabled in customer plans until its implementation is reviewed end-to-end.
 
 The notifications module contains separate feature capabilities for in-app, email, and SMS delivery so a KernelBridge plan can grant each channel independently. The catalog defines those channel entitlements; notification delivery still depends on the corresponding EduNexa workflow and provider configuration.
 
 ## Seven record limits
 
-The record limits are school-wide totals with no calendar reset, except installation count which is subscription-wide. KernelBridge plans can set each limit to a finite integer or unlimited. A finite limit is enforced before the new record is committed; an exhausted limit returns a validation error. Concurrent registrations serialize on a per-limit database lock so two requests cannot both consume the last slot. Deleting a counted record releases its capacity. The current catalog keys and counting rules are:
+The record limits are school-wide totals with no calendar reset, except installation count which is subscription-wide. KernelBridge plans can set each limit to a finite integer or explicitly unlimited. A finite limit is enforced before the new record is committed; an exhausted limit returns a validation error. Missing, disabled, malformed, or unverifiable grants do not imply unlimited access: new registrations are rejected, while an explicitly unlimited grant allows them. Concurrent registrations serialize on a per-limit database lock so two requests cannot both consume the last slot. Deleting a counted record releases its capacity. The current catalog keys and counting rules are:
 
 | Record | Capability | Counted data |
 | --- | --- | --- |

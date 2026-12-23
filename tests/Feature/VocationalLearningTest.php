@@ -31,7 +31,7 @@ class VocationalLearningTest extends TestCase
         config(['database.default' => 'vocational_test', 'database.connections.vocational_test' => [
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true,
         ]]);
-        config(['app.mode' => 'server']);
+        config(['kernelbridge-licensing.deployment.mode' => 'standalone']);
         $this->withoutMiddleware(EnsureEduNexaLicense::class);
         $this->withoutMiddleware(LicenseMiddleware::class);
         $this->createBaseSchema();

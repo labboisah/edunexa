@@ -6,7 +6,11 @@ use Livewire\Component;
 class FeeSettings extends Component
 {
     public $sectionId,$classId,$feeId,$itemId,$categoryName,$termId,$genderId,$amount,$showForm=false;
-    public function boot(){abort_unless(Auth::check()&&Auth::user()->hasPermission('manage-fees'),403);}
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-fees'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('finance-and-fees');
+    }
     public function updatedSectionId(){$this->classId=null;}
     public function create(){$this->resetForm();$this->showForm=true;}
     public function edit($id){$item=SectionClassFeeItem::with('sectionClassFee.sectionClass')->findOrFail($id);$this->itemId=$id;$this->classId=$item->sectionClassFee->section_class_id;$this->feeId=$item->sectionClassFee->fee_id;$this->termId=$item->term_id;$this->genderId=$item->gender_id;$this->amount=$item->amount;$this->sectionId=$item->sectionClassFee->sectionClass->section_id;$this->showForm=true;}

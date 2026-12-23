@@ -15,7 +15,11 @@ class ClassAllocations extends Component
     public $search = '';
     public $showForm = false;
 
-    public function boot() { abort_unless(Auth::check() && Auth::user()->hasPermission('manage-class-teacher-allocation'), 403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-class-teacher-allocation'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('academic-records-and-results');
+    }
     public function create() { $this->resetForm(); $this->showForm = true; }
     public function edit($id) { $a=SectionClassTeacher::findOrFail($id); $this->allocationId=$a->id; $this->teacherId=$a->teacher_id; $this->classId=$a->section_class_id; $this->showForm=true; }
     public function save()

@@ -32,6 +32,7 @@ class Users extends Component
     public function boot()
     {
         abort_unless(Auth::check() && Auth::user()->status === 'Active' && Auth::user()->hasPermission('manage-users'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('core-school-operations');
     }
 
     public function updatingSearch()

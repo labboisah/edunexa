@@ -45,6 +45,7 @@ Route::prefix('ajax')
 
 });
 Route::prefix('result')->name('result.')
+   ->middleware('edunexa.module:academic-records-and-results')
    ->group(function() {
     Route::get('/check', 'ResultSearchController@check')->name('check');
     Route::post('/search', 'ResultSearchController@search')->middleware('throttle:10,1')->name('search');
@@ -81,7 +82,7 @@ Route::get('/', function () {
     return view($view, ['welcome' => $welcome]);
 })->name('welcome');
 
-Route::middleware(['auth:sanctum', 'verified', 'password'])->prefix('admin/welcome-page')->name('welcome.')->group(function () {
+Route::middleware(['auth:sanctum', 'verified', 'password', 'edunexa.module:core-school-operations'])->prefix('admin/welcome-page')->name('welcome.')->group(function () {
     Route::get('/', [\App\Http\Controllers\WelcomePageController::class, 'edit'])->middleware('permission:manage-school-settings')->name('edit');
     Route::post('/', [\App\Http\Controllers\WelcomePageController::class, 'update'])->middleware('permission:manage-school-settings')->name('update');
 });
@@ -89,20 +90,20 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])->prefix('admin/welco
 Route::get('/download/data', function () {
     $fileName = 'data.xlsx';
     return Excel::download(new DataExport, $fileName); // stores in storage/app/public/
-})->middleware(['auth:sanctum', 'verified', 'password', 'permission:export-school-data']);
+})->middleware(['auth:sanctum', 'verified', 'password', 'permission:export-school-data', 'edunexa.module:core-school-operations']);
 
 Route::get('/statistics/session/{session}/term/{term}', function ($session, $term) {
     $fileName = $session . '_' . $term . '_statistics.xlsx';
 
     return Excel::download(new StatisticsExport($session, $term), $fileName);
-})->middleware(['auth:sanctum', 'verified', 'password', 'permission:view-school-analytics,manage-school-results'])->name('download.statistics');
+})->middleware(['auth:sanctum', 'verified', 'password', 'permission:view-school-analytics,manage-school-results', 'edunexa.module:academic-records-and-results'])->name('download.statistics');
 
 Route::get('/access/restricted', function () {
     return view('access.restrict');
 })->name('access.restricted');
 
 
-Route::middleware(['auth:sanctum', 'verified','password'])->get('/dashboard', function () {
+Route::middleware(['auth:sanctum', 'verified','password', 'edunexa.module:core-school-operations'])->get('/dashboard', function () {
     return view('dashboard');
 })->name('dashboard');
 
@@ -136,6 +137,7 @@ Route::middleware(['auth:sanctum', 'verified'])
 
 Route::middleware(['auth:sanctum', 'verified', 'password'])
 ->group(function (){
+Route::middleware('edunexa.module:vocational-programmes-and-skills')->group(function () {
     Route::get('/vocational', 'VocationalController@index')->middleware('permission:manage-subjects,manage-sections,manage-assessments,manage-scores,manage-school-results')->name('vocational.index');
     Route::post('/vocational/skills', 'VocationalController@storeSkill')->middleware('permission:manage-subjects')->name('vocational.skills.store');
     Route::post('/vocational/classes/{classId}/skills', 'VocationalController@assignSkill')->middleware('permission:manage-subjects')->name('vocational.classes.skills.store');
@@ -147,6 +149,7 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
     Route::post('/vocational/enrolments', 'VocationalController@enrolStudent')->middleware('permission:manage-students,manage-sections')->name('vocational.enrolments.store');
     Route::post('/vocational/assessments', 'VocationalController@assessSkill')->middleware('permission:manage-assessments,manage-scores,manage-school-results')->name('vocational.assessments.store');
     Route::get('/vocational/assessments/{assessmentId}/evidence', 'VocationalController@downloadEvidence')->middleware('permission:manage-assessments,manage-scores,manage-school-results,view-student-results')->name('vocational.assessments.evidence');
+});
 
     Route::get('/admin/manage/{resource}', function ($resource) {
         abort_unless(in_array($resource, ['calendar','teachers','sections','subjects','programmes','classes','grading-scales','remark-scales','comments'], true), 404);
@@ -163,13 +166,13 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
     })->name('admin.livewire.resource');
 
     Route::prefix('/head/teachers')->name('head.teachers.')->group(function () {
-        Route::view('/', 'head.teachers.page', ['title'=>'Teachers','component'=>'head.teachers.index'])->middleware('permission:manage-teachers')->name('index');
-        Route::view('/class-allocations', 'head.teachers.page', ['title'=>'Class Allocations','component'=>'head.teachers.class-allocations'])->middleware('permission:manage-class-teacher-allocation')->name('classes');
-        Route::view('/subject-allocations', 'head.teachers.page', ['title'=>'Subject Allocations','component'=>'head.teachers.subject-allocations'])->middleware('permission:manage-class-subjects')->name('subjects');
+        Route::view('/', 'head.teachers.page', ['title'=>'Teachers','component'=>'head.teachers.index'])->middleware(['permission:manage-teachers', 'edunexa.module:core-school-operations'])->name('index');
+        Route::view('/class-allocations', 'head.teachers.page', ['title'=>'Class Allocations','component'=>'head.teachers.class-allocations'])->middleware(['permission:manage-class-teacher-allocation', 'edunexa.module:academic-records-and-results'])->name('classes');
+        Route::view('/subject-allocations', 'head.teachers.page', ['title'=>'Subject Allocations','component'=>'head.teachers.subject-allocations'])->middleware(['permission:manage-class-subjects', 'edunexa.module:academic-records-and-results'])->name('subjects');
     });
 
     Route::view('/configuration/users', 'configuration.users')
-        ->middleware('permission:manage-users')
+        ->middleware(['permission:manage-users', 'edunexa.module:core-school-operations'])
         ->name('configuration.users.index');
 
     // configuration
@@ -190,7 +193,7 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
         //configuration > permissions
         Route::name('role.')
         ->prefix('/role')
-        ->middleware('permission:manage-roles')
+        ->middleware(['permission:manage-roles', 'edunexa.module:core-school-operations'])
         ->group(function (){
             Route::get('/', 'RoleController@index')->name('index');
             Route::get('/permissions', 'RoleController@permissions')->name('permissions');
@@ -198,6 +201,7 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
 
         Route::name('permission.')
         ->prefix('/permission')
+        ->middleware('edunexa.module:core-school-operations')
         ->group(function (){
             Route::get('/', 'PermissionController@index')->middleware('permission:manage-permission-catalog')->name('index');
             Route::get('/users', 'PermissionController@users')->middleware('permission:assign-user-roles')->name('users');
@@ -241,6 +245,7 @@ Route::name('dashboard.')
     });
     Route::name('guardian.')
     ->prefix('/guardian')
+    ->middleware('edunexa.module:parent-and-guardian-portal')
     ->group(function (){
         Route::put('/{userId}', 'GuardianController@update')->name('update');
         Route::post('/verify', 'GuardianController@verifyChild')->name('verify');
@@ -250,14 +255,14 @@ Route::name('dashboard.')
 
     Route::name('payment.')
     ->prefix('/payment')
-    ->middleware('permission:manage-payments')
+    ->middleware(['permission:manage-payments', 'edunexa.module:finance-and-fees'])
     ->group(function (){
         Route::get('/callback', 'PaymentController@callback')->name('callback');
     });
 
     Route::name('fee.')
     ->prefix('/fee')
-    ->middleware('permission:manage-fees')
+    ->middleware(['permission:manage-fees', 'edunexa.module:finance-and-fees'])
     ->group(function (){
         Route::get('/review', 'FeeController@review')->name('review');
     });
@@ -266,7 +271,7 @@ Route::name('dashboard.')
     Route::namespace('Section')
     ->name('comment.')
     ->prefix('/comment')
-    ->middleware('permission:manage-comments')
+    ->middleware(['permission:manage-comments', 'edunexa.module:academic-records-and-results'])
     ->group(function (){
         Route::get('/', 'CommentController@index')->name('index');
         Route::get('/view', 'CommentController@view')->name('view');

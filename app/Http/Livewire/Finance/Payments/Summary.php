@@ -10,6 +10,12 @@ use App\Models\Payment;
 
 class Summary extends Component
 {
+    public function boot()
+    {
+        abort_unless(auth()->check() && auth()->user()->hasPermission('manage-payments'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('finance-and-fees');
+    }
+
     public Section $section;
     public $feeType;
     public $terms;

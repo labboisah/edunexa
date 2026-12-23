@@ -26,7 +26,11 @@ class Admissions extends Component
         $this->reset(['search', 'filterSessionId', 'filterSectionId', 'filterClassId']);
         $this->cancel();
     }
-    public function boot() { abort_unless(Auth::check() && Auth::user()->hasPermission('manage-admissions'), 403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-admissions'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('admission-and-enrollment');
+    }
     public function select($id) { $student=Student::where('admission_status','Pending')->findOrFail($id); $this->studentId=$id; $this->classId=$student->desired_section_class_id; }
     public function cancel() { $this->reset(['studentId','classId']); $this->resetValidation(); }
     public function approve()

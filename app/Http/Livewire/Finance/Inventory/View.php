@@ -9,7 +9,11 @@ use Illuminate\Support\Facades\Auth;
 
 class View extends Component
 {
-    public function boot() { abort_unless(Auth::check() && Auth::user()->hasPermission('manage-inventory'), 403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-inventory'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('inventory-and-stock-control');
+    }
     public $from_date;
     public $to_date;
     public $category_id;

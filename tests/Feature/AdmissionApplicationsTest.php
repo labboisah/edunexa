@@ -16,6 +16,7 @@ class AdmissionApplicationsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['kernelbridge-licensing.deployment.mode' => 'standalone']);
         config(['database.default' => 'applications_test', 'database.connections.applications_test' => [
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',
         ]]);
@@ -59,6 +60,7 @@ class AdmissionApplicationsTest extends TestCase
     public function test_statistics_and_sections_count_only_matching_pending_applications_with_valid_classes()
     {
         Livewire::test(Applications::class)
+            ->assertStatus(200)
             ->assertViewHas('statistics', ['total' => 3, 'male' => 1, 'female' => 1, 'unspecified' => 1])
             ->set('filterSessionId', '1')->set('filterSectionId', '1')->set('filterClassId', '1')
             ->assertViewHas('statistics', ['total' => 2, 'male' => 1, 'female' => 1, 'unspecified' => 0])

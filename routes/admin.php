@@ -1,5 +1,5 @@
 <?php
-Route::middleware(['auth','verified', 'password'])
+Route::middleware(['auth','verified', 'password', 'edunexa.module:core-school-operations'])
 ->namespace('Admin')
 ->name('admin.')->prefix('admin/')->group(function () {
     Route::name('card.')

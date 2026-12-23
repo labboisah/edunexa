@@ -24,7 +24,11 @@ class Stock extends Component
     public $notes;
     public $stockId;
 
-    public function boot(){ abort_unless(Auth::check() && Auth::user()->hasPermission('manage-inventory'),403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-inventory'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('inventory-and-stock-control');
+    }
 
     public function mount()
     {

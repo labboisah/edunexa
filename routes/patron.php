@@ -1,5 +1,5 @@
 <?php
-Route::middleware(['auth','verified', 'password', 'permission:view-school-analytics'])
+Route::middleware(['auth','verified', 'password', 'permission:view-school-analytics', 'edunexa.module:core-school-operations'])
 ->namespace('Patron')
 ->name('patron.')->prefix('patron/')->group(function () {
 

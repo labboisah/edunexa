@@ -12,7 +12,11 @@ use Illuminate\Support\Facades\Auth;
 
 class Rents extends Component
 {
-    public function boot() { abort_unless(Auth::check() && (Auth::user()->hasPermission('manage-rents') || Auth::user()->hasPermission('manage-inventory')), 403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && (Auth::user()->hasPermission('manage-rents') || Auth::user()->hasPermission('manage-inventory')), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('inventory-and-stock-control');
+    }
     public $teacher_id;
     public $item_id;
     public $quantity = 1;

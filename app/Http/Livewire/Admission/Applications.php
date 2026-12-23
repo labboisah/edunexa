@@ -21,7 +21,11 @@ class Applications extends Component
     public function updatedFilterSectionId() { $this->filterClassId = ''; }
     public function resetFilters() { $this->reset(['search', 'filterSessionId', 'filterSectionId', 'filterClassId']); }
 
-    public function boot() { abort_unless(Auth::check() && Auth::user()->hasPermission('manage-admissions'), 403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-admissions'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('admission-and-enrollment');
+    }
     public function create() { $this->resetForm(); $this->showForm = true; }
     public function edit($id)
     {

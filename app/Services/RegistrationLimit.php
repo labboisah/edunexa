@@ -28,8 +28,13 @@ final class RegistrationLimit
 
         $grant = $this->licenses->limitGrant($capabilityKey);
         $status = $grant['status'] ?? 'malformed';
-        if (in_array($status, ['absent', 'unlimited'], true)) {
+        if ($status === 'unlimited') {
             return $operation();
+        }
+        if ($status === 'absent') {
+            throw ValidationException::withMessages([
+                'registration_limit' => 'This subscription does not include a verified usage limit. Refresh the license or ask KernelBridge to correct the plan.',
+            ]);
         }
         if ($status === 'disabled') {
             $limit = 0;

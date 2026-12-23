@@ -9,8 +9,8 @@ Route::middleware(['auth', 'verified', 'password', \App\Http\Middleware\Sanitary
     });
 
 Route::middleware(['auth', 'verified', 'password', 'permission:manage-fees,manage-payments,manage-inventory,manage-sales,manage-rents'])->prefix('/finance')->namespace('Finance')->name('finance.')->group(function () {
-    Route::view('/fee-settings', 'finance.livewire-page', ['title'=>'Fees Setting','component'=>'finance.fee-settings'])->middleware('permission:manage-fees')->name('fee-settings');
-    Route::view('/activity-report', 'finance.livewire-page', ['title'=>'Finance Reports','component'=>'finance.reports'])->middleware('permission:manage-payments')->name('activity-report');
+    Route::view('/fee-settings', 'finance.livewire-page', ['title'=>'Fees Setting','component'=>'finance.fee-settings'])->middleware(['permission:manage-fees', 'edunexa.module:finance-and-fees'])->name('fee-settings');
+    Route::view('/activity-report', 'finance.livewire-page', ['title'=>'Finance Reports','component'=>'finance.reports'])->middleware(['permission:manage-payments', 'edunexa.module:finance-and-fees'])->name('activity-report');
     
     Route::name('fees.')
     ->prefix('/fee')

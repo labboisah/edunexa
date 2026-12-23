@@ -26,6 +26,7 @@ class MaterialCollectionRecords extends Component
     public function boot()
     {
         abort_unless(Auth::check() && Auth::user()->hasPermission('manage-material-collection'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('core-school-operations');
     }
 
     public function updatedSectionId()

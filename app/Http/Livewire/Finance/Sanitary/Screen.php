@@ -17,6 +17,7 @@ abstract class Screen extends Component
     public function boot()
     {
         abort_unless(SanitaryAccess::canView(Auth::user()), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('inventory-and-stock-control');
     }
 
     public function getCanManageProperty()

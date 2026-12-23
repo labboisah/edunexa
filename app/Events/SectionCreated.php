@@ -28,12 +28,17 @@ class SectionCreated
     public function registerAllSectionClasses($section)
     {
         foreach($section->requiredClasses() as $class){
-            $class = $section->sectionClasses()->firstOrCreate([
+            $attributes = [
                 'name'=>strtoupper($class['name']),
                 'year_sequence'=>$class['sequence'],
                 'code'=>substr($class['name'],0,1),
                 'section_class_group_id'=>$class['section_class_group_id']
-            ]);
+            ];
+            $existingClass = $section->sectionClasses()->where($attributes)->first();
+            $class = $existingClass ?: app(\App\Services\RegistrationLimit::class)->register(
+                'edunexa.limit.max_classes',
+                fn () => $section->sectionClasses()->firstOrCreate($attributes),
+            );
             event(new ClassRegistered($class));
         }
     }

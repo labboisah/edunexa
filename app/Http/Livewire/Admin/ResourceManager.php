@@ -77,9 +77,12 @@ class ResourceManager extends Component
         if ($this->resource) {
             $definition = $this->definitions()[$this->resource] ?? null;
             abort_unless($definition && Auth::check() && Auth::user()->status === 'Active' && Auth::user()->hasPermission($definition[1]), 403);
-            if ($this->resource === 'programmes' && app(DeploymentProfile::class)->isClientMode()) {
-                abort_unless(app(LicenseCacheService::class)->hasFeature('edunexa.module.learning-programmes'), 403);
-            }
+            $module = match ($this->resource) {
+                'subjects' => 'academic-records-and-results',
+                'programmes' => 'learning-programmes',
+                default => 'core-school-operations',
+            };
+            app(\App\Services\ProductEntitlements::class)->ensureModule($module);
         }
     }
 

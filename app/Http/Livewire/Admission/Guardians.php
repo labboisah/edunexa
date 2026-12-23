@@ -9,7 +9,11 @@ use Livewire\Component;
 class Guardians extends Component
 {
     public $search='';
-    public function boot() { abort_unless(Auth::check() && Auth::user()->hasPermission('manage-admissions'), 403); }
+    public function boot()
+    {
+        abort_unless(Auth::check() && Auth::user()->hasPermission('manage-admissions'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('admission-and-enrollment');
+    }
     public function render()
     {
         $guardians=collect();

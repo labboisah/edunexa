@@ -9,7 +9,7 @@ Route::middleware(['auth', 'verified', 'password', 'permission:view-student-resu
         Route::get('/{studentTerm}/report-card', 'StudentResultController@download')->name('download');
     });
 
-Route::middleware(['auth', 'verified', 'password', 'permission:view-result-access-codes'])
+Route::middleware(['auth', 'verified', 'password', 'permission:view-result-access-codes', 'edunexa.module:academic-records-and-results'])
     ->namespace('Examination')
     ->group(function () {
         Route::get('exam/result-access-codes', 'ResultController@accessCodes')
@@ -18,7 +18,7 @@ Route::middleware(['auth', 'verified', 'password', 'permission:view-result-acces
             ->name('exam.result-access-codes.generate');
     });
 
-Route::middleware(['auth','verified','password','permission:manage-examinations'])
+Route::middleware(['auth','verified','password','permission:manage-examinations','edunexa.module:academic-records-and-results'])
 ->namespace('Examination')
 ->name('exam.')->prefix('exam/')->group(function () {
     Route::name('upload.')

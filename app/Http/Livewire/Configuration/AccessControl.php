@@ -35,6 +35,7 @@ class AccessControl extends Component
             || $user->hasPermission('manage-roles')
             || $user->hasPermission('assign-user-roles')
         ), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('core-school-operations');
     }
 
     public function mount($activeTab = 'roles')

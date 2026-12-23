@@ -9,6 +9,12 @@ use Livewire\Component;
 
 class Crud extends Component
 {
+    public function boot()
+    {
+        abort_unless(auth()->check() && auth()->user()->hasPermission('manage-inventory'), 403);
+        app(\App\Services\ProductEntitlements::class)->ensureModule('inventory-and-stock-control');
+    }
+
     public $itemId;
     public $inventory_category_id;
     public $name;

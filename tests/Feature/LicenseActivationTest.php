@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\EnsureEduNexaModule;
+use App\Services\ProductEntitlements;
 use Illuminate\Http\Request;
 use KernelBridge\LicensingClient\Services\LicenseCacheService;
 use Tests\TestCase;
@@ -23,7 +24,7 @@ class LicenseActivationTest extends TestCase
 
     public function test_edunexa_module_middleware_uses_package_entitlements(): void
     {
-        config(['app.mode' => 'client']);
+        config(['kernelbridge-licensing.deployment.mode' => 'client']);
         $cache = new class
         {
             public ?string $requestedFeature = null;
@@ -44,6 +45,26 @@ class LicenseActivationTest extends TestCase
         );
 
         $this->assertSame('allowed', $response->getContent());
-        $this->assertSame('module_admission-and-enrollment', $cache->requestedFeature);
+        $this->assertSame('edunexa.module.admission-and-enrollment', $cache->requestedFeature);
+    }
+
+    public function test_module_entitlement_denies_access_when_the_active_license_does_not_grant_it(): void
+    {
+        config(['kernelbridge-licensing.deployment.mode' => 'client']);
+        $cache = new class
+        {
+            public function hasFeature(string $feature): bool
+            {
+                return false;
+            }
+        };
+        $this->app->instance(LicenseCacheService::class, $cache);
+
+        try {
+            app(ProductEntitlements::class)->ensureModule('admission-and-enrollment');
+            $this->fail('A module without an active license grant must be denied.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+        }
     }
 }
