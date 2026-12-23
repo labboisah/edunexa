@@ -213,7 +213,14 @@ class AccessControl extends Component
             abort_if($activeAdmins <= 1, 422, 'At least one active school administrator must remain assigned.');
         }
 
-        $user->accessRoles()->toggle($role->id);
+        if (! $currentlyAssigned && $role->slug === 'admin') {
+            app(\App\Services\RegistrationLimit::class)->register(
+                'edunexa.limit.max_administrators',
+                fn () => $user->accessRoles()->attach($role->id),
+            );
+        } else {
+            $user->accessRoles()->toggle($role->id);
+        }
     }
 
     public function toggleUserPermission($permissionId)
@@ -268,7 +275,7 @@ class AccessControl extends Component
     {
         return in_array($slug, [
             'superadmin', 'admin', 'head', 'mentor', 'admission_officer', 'exam_officer',
-            'finance_officer', 'patron', 'teacher', 'guardian', 'staff',
+            'finance_officer', 'teacher', 'guardian', 'staff',
         ], true);
     }
 }

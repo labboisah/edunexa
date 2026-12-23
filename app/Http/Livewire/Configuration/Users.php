@@ -121,15 +121,26 @@ class Users extends Component
             $attributes['password'] = Hash::make($data['password']);
         }
 
-        $user = $editing ? User::findOrFail($this->userId) : new User();
-        $user->fill(collect($attributes)->except('status')->all());
-        $user->forceFill(['status' => $data['status']]);
-        if (!$editing) {
-            $user->role = 'staff';
-            $user->email_verified_at = now();
-        }
-        $user->save();
-        $user->accessRoles()->sync($selectedRoleIds);
+        $save = function () use ($editing, $attributes, $data, $selectedRoleIds) {
+            $user = $editing ? User::findOrFail($this->userId) : new User();
+            $user->fill(collect($attributes)->except('status')->all());
+            $user->forceFill(['status' => $data['status']]);
+            if (!$editing) {
+                $user->role = 'staff';
+                $user->email_verified_at = now();
+            }
+            $user->save();
+            $user->accessRoles()->sync($selectedRoleIds);
+
+            return $user;
+        };
+
+        $adminRoleId = Role::where('slug', 'admin')->value('id');
+        $addingAdministrator = $adminRoleId && in_array((int) $adminRoleId, $selectedRoleIds, true)
+            && ! ($existingUser && $existingUser->hasAccessRole('admin'));
+        $addingAdministrator
+            ? app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_administrators', $save)
+            : $save();
 
         $this->resetForm();
         session()->flash('success', $editing ? 'User updated successfully.' : 'User created successfully.');

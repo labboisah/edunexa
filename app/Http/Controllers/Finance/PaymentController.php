@@ -78,7 +78,7 @@ class PaymentController extends Controller
         $type = $request->input('type');
         $sectionClassStudent = SectionClassStudent::find($request->student);
 
-        $sectionClassStudent->payments()->create([
+        app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_payments', fn () => $sectionClassStudent->payments()->create([
             'term_id'=>$request->term,
             'academic_session_id'=>$sectionClassStudent->currentSession()->id,
             'user_id'=>Auth::user()->id,
@@ -86,7 +86,7 @@ class PaymentController extends Controller
             'mode'=>$request->mode,
             'section_class_fee_id'=>$request->class_fee,
             'date'=>$request->date,
-        ]);
+        ]));
 
         $redirectParams = [$sectionClassStudent->sectionClass->id];
         if (in_array($type, ['school', 'pta'])) {

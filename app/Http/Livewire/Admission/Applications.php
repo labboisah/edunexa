@@ -41,7 +41,7 @@ class Applications extends Component
         ]);
         $session = AcademicSession::where('status', 'Active')->first();
         if (!$session) { $this->addError('classId', 'Configure an active academic session before registering applications.'); return; }
-        DB::transaction(function () use ($data, $session) {
+        $save = function () use ($data, $session) {
             $guardian = Guardian::firstOrCreate(['phone'=>$data['guardianPhone']], ['name'=>$data['guardianName']]);
             $guardian->update(['name'=>$data['guardianName'], 'email'=>$data['guardianEmail'], 'address'=>$data['guardianAddress']]);
             Student::updateOrCreate(['id'=>$this->studentId], [
@@ -49,7 +49,10 @@ class Applications extends Component
                 'date_of_birth'=>$data['dateOfBirth'], 'gender_id'=>$data['genderId'],
                 'desired_section_class_id'=>$data['classId'], 'admission_status'=>'Pending', 'admission_no'=>null,
             ]);
-        });
+        };
+        $this->studentId
+            ? DB::transaction($save)
+            : app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_students', fn () => DB::transaction($save));
         $this->resetForm(); session()->flash('success', 'Application saved. The student has not been assigned to a class.');
     }
     public function delete($id) { Student::where('admission_status','Pending')->whereDoesntHave('sectionClassStudents')->findOrFail($id)->delete(); session()->flash('success','Application removed.'); }

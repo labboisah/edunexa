@@ -1,6 +1,6 @@
 <?php
 
-Route::middleware(['auth','verified','password'])->name('configuration.')->group(function () {
+Route::middleware(['auth','verified','password', 'edunexa.module:core-school-operations'])->name('configuration.')->group(function () {
     Route::name('reportcard.')
     ->prefix('/report-card')
     ->group(function (){

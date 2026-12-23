@@ -11,7 +11,8 @@ class EnsureEduNexaLicense
 {
     public function handle(Request $request, Closure $next)
     {
-        if (! app(DeploymentProfile::class)->isClientMode() || $request->routeIs('setup.license*', 'setup.licence*', 'kernelbridge.license.*')) {
+        if (! app(DeploymentProfile::class)->isClientMode()
+            || $request->routeIs('setup.license*', 'setup.licence*', 'kernelbridge.license.*', 'superadmin.subscription.*')) {
             return $next($request);
         }
 
@@ -19,6 +20,6 @@ class EnsureEduNexaLicense
             return $next($request);
         }
 
-        return redirect()->route('setup.license');
+        return redirect()->route('setup.license.show');
     }
 }

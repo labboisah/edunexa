@@ -36,14 +36,13 @@ class SectionClassController extends Controller
         foreach($section->sectionClasses->where('name',$request->class) as $sectionClass){
             return redirect()->route('dashboard.section.index',$sectionId)->withWarning('Class has All ready exist');
         }
-        $section->sectionClasses()->create([
+        app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_classes', fn () => $section->sectionClasses()->create([
             'name'=>strtoupper($request->class),
-            'section_class_group_id'=>$request->class_group,
+            'section_class_group_id'=>$request->group ?: $request->class_group,
             'year_sequence'=>$request->year_sequence,
             'code'=>substr($section->name,0,1),
             'pass_mark'=>$request->pass_mark,
-            'section_class_group_id'=>$request->group,
-            ]);
+        ]));
         return redirect()->route('dashboard.section.index',$sectionId)->withSuccess('Class Registered');
         
     }
@@ -158,15 +157,10 @@ class SectionClassController extends Controller
         $sectionClassStudent = $student->sectionClassStudents->where('status', 'Active')->first();
        
         if($request->section){
-            
-            $sectionClassStudent->update(['status'=>'Not Active']);
-            foreach($sectionClassStudent->sectionClassStudentTerms as $sectionClassStudentTerm){
-                $sectionClassStudentTerm->update(['status'=>'Not Active']);
-            }
             // create new section student
             $sectionClass = SectionClass::find($request->class);
             $sectionClass->reserveNumber($student->admission_no);
-            $newStudent = $guardian->students()->create([
+            $newStudent = app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_students', fn () => $guardian->students()->create([
                 'name'=>strtoupper($request->name),
                 'date_of_birth'=>$request->date_of_birth,
                 'admission_no'=>$sectionClass->generateAdmissionNo(),
@@ -174,9 +168,13 @@ class SectionClassController extends Controller
                 'academic_session_id'=>$sectionClass->classAdmissionSession()->id,
                 'gender_id'=>$request->gender,
                 'picture'=>$student->picture
-            ]);
+            ]));
             // assign him to the new section class
             $newStudent->assignToThisClass($sectionClass->id,'Active');
+            $sectionClassStudent->update(['status'=>'Not Active']);
+            foreach($sectionClassStudent->sectionClassStudentTerms as $sectionClassStudentTerm){
+                $sectionClassStudentTerm->update(['status'=>'Not Active']);
+            }
         }else{
             
             if($request->class){

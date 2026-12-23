@@ -1,7 +1,7 @@
 <?php
 use App\Http\Controllers\School\StudentController;
 
-Route::middleware(['auth','verified', 'password'])
+Route::middleware(['auth','verified', 'password', 'edunexa.module:core-school-operations'])
 ->namespace('Section')
 ->middleware('permission:manage-sections')
 ->name('section.')->prefix('section/')->group(function () {
@@ -26,7 +26,7 @@ Route::middleware(['auth','verified', 'password'])
         // 
         Route::name('student.')
         ->prefix('/student')
-        ->middleware('permission:manage-students')
+        ->middleware(['permission:manage-students', 'edunexa.module:admission-and-enrollment'])
         ->group(function (){
             
             Route::get('/{academicSessionTermId}/resume', 'StudentController@resume')->name('resume');
@@ -52,7 +52,7 @@ Route::middleware(['auth','verified', 'password'])
         // section/class/subjects
         Route::name('subject.')
         ->prefix('/subject')
-        ->middleware('permission:manage-class-subjects')
+        ->middleware(['permission:manage-class-subjects', 'edunexa.module:academic-records-and-results'])
         ->group(function (){
             Route::get('/{classId}', 'SubjectController@index')->name('index');
             Route::put('/{classId}/register', 'SubjectController@register')->name('register');
@@ -75,7 +75,7 @@ Route::middleware(['auth','verified', 'password'])
         // section/class/fees
         Route::name('fee.')
         ->prefix('/{classId}/fee')
-        ->middleware('permission:manage-fees')
+        ->middleware(['permission:manage-fees', 'edunexa.module:finance-and-fees'])
         ->group(function (){
             Route::get('/', 'ClassFeeController@index')->name('index');
             Route::post('/register', 'ClassFeeController@register')->name('register');
@@ -85,7 +85,7 @@ Route::middleware(['auth','verified', 'password'])
 
         Route::name('teacher.')
         ->prefix('{sectionClassId}/teacher')
-        ->middleware('permission:manage-class-teacher-allocation')
+        ->middleware(['permission:manage-class-teacher-allocation', 'edunexa.module:academic-records-and-results'])
         ->group(function (){
             Route::get('create/', 'ClassTeacherController@create')->name('create');
             Route::get('re-create/', 'ClassTeacherController@reCreate')->name('reCreate');
@@ -95,7 +95,7 @@ Route::middleware(['auth','verified', 'password'])
         // section class teachers routes
         Route::name('promotion.')
         ->prefix('/promotion')
-        ->middleware('permission:manage-admissions,manage-students')
+        ->middleware(['permission:manage-admissions,manage-students', 'edunexa.module:admission-and-enrollment'])
         ->group(function (){
             Route::get('/', 'promotionController@index')->name('index');
             Route::post('/class/{sectionClassId}', 'promotionController@promoteAllStudent')->name('class');
@@ -109,7 +109,7 @@ Route::middleware(['auth','verified', 'password'])
         });
 
         Route::name('result.')
-        ->middleware('permission:manage-school-results')
+        ->middleware(['permission:manage-school-results', 'edunexa.module:academic-records-and-results'])
         ->group(function (){
             Route::get('/{sectionId}/result', 'SectionResultController@index')->name('index');
             Route::get('/class/{sectionClassId}/awaiting-result', 'SectionResultController@classAwaitingResult')->name('awaiting');

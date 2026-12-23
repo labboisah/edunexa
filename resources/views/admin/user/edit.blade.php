@@ -27,7 +27,7 @@
                     <option value="head" {{$user->role == 'head' ? 'selected' : ''}}>Head of school</option>
                     <option value="teacher" {{$user->role == 'teacher' ? 'selected' : ''}}>Teacher</option>
                     <option value="exam_officer" {{$user->role == 'exam_officer' ? 'selected' : ''}}>Exam Officer</option>
-                    <option value="patron" {{$user->role == 'patron' ? 'selected' : ''}}>Patron</option>
+                    <option value="mentor" {{$user->role == 'mentor' ? 'selected' : ''}}>Mentor</option>
                     <option value="admission_officer" {{$user->role == 'admission_officer' ? 'selected' : ''}}>Admission Officer</option>
                 </select>  
             </div>

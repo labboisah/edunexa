@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Subject extends BaseModel
 {
+    public function programme()
+    {
+        return $this->belongsTo(Programme::class);
+    }
+
     public function sectionClassSubjects()
     {
         return $this->hasMany(SectionClassSubject::class);

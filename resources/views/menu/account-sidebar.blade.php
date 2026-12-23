@@ -31,6 +31,7 @@
                 @if($user->hasPermission('manage-teachers'))<a href="{{ route('admin.livewire.resource','teachers') }}"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a>@endif
                 @if($user->hasPermission('manage-sections'))<a href="{{ route('admin.livewire.resource','sections') }}"><i class="fas fa-layer-group"></i><span>Sections</span></a>@endif
                 @if($user->hasPermission('manage-subjects'))<a href="{{ route('admin.livewire.resource','subjects') }}"><i class="fas fa-book"></i><span>Subjects</span></a>@endif
+                @if($user->hasPermission('manage-subjects') && (!app(\KernelBridge\LicensingClient\Services\DeploymentProfile::class)->isClientMode() || app(\KernelBridge\LicensingClient\Services\LicenseCacheService::class)->hasFeature('edunexa.module.learning-programmes')))<a href="{{ route('admin.livewire.programmes', 'programmes') }}"><i class="fas fa-layer-group"></i><span>Programmes</span></a>@endif
                 @if($user->hasAnyPermission('manage-subjects', 'manage-sections', 'manage-assessments', 'manage-scores', 'manage-school-results'))<a href="{{ route('vocational.index') }}"><i class="fas fa-hammer"></i><span>Vocational Learning</span></a>@endif
                 @if($user->hasPermission('manage-classes'))<a href="{{ route('admin.livewire.resource','classes') }}"><i class="fas fa-school"></i><span>Classes</span></a>@endif
                 </div></details>

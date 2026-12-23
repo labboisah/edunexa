@@ -34,12 +34,12 @@ class ApplyAdvancePayments
                 $allocation = min($advance->remaining_amount, max(0, $due - $paid));
                 if ($allocation <= 0) continue;
 
-                $payment = Payment::create([
+                $payment = app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_payments', fn () => Payment::create([
                     'section_class_student_id'=>$enrolment->id, 'section_class_fee_id'=>$classFee->id,
                     'academic_session_id'=>$enrolment->academic_session_id, 'term_id'=>$advance->term_id,
                     'user_id'=>$advance->user_id, 'mode'=>$advance->mode, 'amount'=>$allocation,
                     'date'=>$advance->date->toDateString(), 'receipt_group'=>$advance->receipt_group,
-                ]);
+                ]));
                 $applied = (float) $advance->applied_amount + $allocation;
                 $advance->update(['applied_amount'=>$applied, 'applied_payment_id'=>$payment->id,
                     'status'=>$applied >= (float)$advance->amount ? 'Applied' : 'Partially Applied']);

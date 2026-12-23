@@ -21,11 +21,10 @@ class SyncLegacyRbac extends Command
         'superadmin' => ['Super Administrator', 'Full access to every database-backed permission'],
         'admin' => ['Administrator', 'System users, card requests and access-control administration'],
         'head' => ['Head of School', 'School oversight, administration, sections and academic configuration'],
-        'mentor' => ['Mentor', 'Read-only sanitary material monitoring'],
+        'mentor' => ['Mentor', 'Sanitary monitoring, school-wide statistics, fee and inventory oversight'],
         'admission_officer' => ['Admission Officer', 'Student admission and enrolment operations'],
         'exam_officer' => ['Examination Officer', 'Examination uploads, results, publishing and access codes'],
         'finance_officer' => ['Finance Officer', 'Fees, payments, reports and inventory operations'],
-        'patron' => ['Patron', 'Institution-wide statistics plus finance and inventory oversight'],
         'teacher' => ['Teacher', 'Assigned classes, students, assessments, attendance and scores'],
         'guardian' => ['Guardian', 'Guardian account with no staff administration privileges'],
         'staff' => ['Staff', 'General staff account with no module-specific privileges'],
@@ -93,11 +92,9 @@ class SyncLegacyRbac extends Command
             'manage-payments', 'manage-sales', 'manage-rents', 'manage-students', 'view-student-results', 'view-result-access-codes', 'view-sanitary-material',
         ],
         'admission_officer' => ['manage-admissions'],
-        'mentor' => ['view-sanitary-material'],
+        'mentor' => ['view-sanitary-material', 'manage-fees', 'manage-payments', 'manage-inventory', 'view-school-analytics'],
         'exam_officer' => ['manage-examinations', 'view-student-results', 'view-result-access-codes'],
         'finance_officer' => ['manage-fees', 'manage-payments', 'manage-inventory'],
-        // FinanceOfficerMiddleware explicitly accepts patrons, and the patron menu exposes finance/inventory reports.
-        'patron' => ['manage-fees', 'manage-payments', 'manage-inventory', 'view-school-analytics'],
         'teacher' => ['manage-assigned-classes', 'manage-assessments', 'manage-scores'],
         'guardian' => [],
         'staff' => [],
@@ -225,6 +222,8 @@ class SyncLegacyRbac extends Command
 
     private function normaliseRoleSlug($role)
     {
-        return Str::slug(Str::lower(trim((string) $role)) ?: 'unassigned', '_');
+        $slug = Str::slug(Str::lower(trim((string) $role)) ?: 'unassigned', '_');
+
+        return $slug === 'patron' ? 'mentor' : $slug;
     }
 }

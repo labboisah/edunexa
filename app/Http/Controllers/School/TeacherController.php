@@ -35,18 +35,25 @@ class TeacherController extends Controller
             'password' => $this->passwordRules(),
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role'=>'teacher'
-        ]);
+        app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_teachers', function () use ($request) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role'=>'teacher'
+            ]);
 
-        $user->teacher()->create([
-            'address'=>$request->address,
-            'phone'=>$request->phone,
-            'date_of_birth'=>$request->date_of_birth,
-        ]);
+            $teacher = $user->teacher()->create([
+                'address'=>$request->address,
+                'phone'=>$request->phone,
+                'date_of_birth'=>$request->date_of_birth,
+            ]);
+            if ($role = \App\Models\Role::where('slug', 'teacher')->first()) {
+                $user->accessRoles()->syncWithoutDetaching([$role->id]);
+            }
+
+            return $teacher;
+        });
 
         return redirect()->route('administration.teacher.index')->withSuccess('Teacher Registered Successfully');
     }

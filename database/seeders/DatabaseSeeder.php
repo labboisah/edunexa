@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         $this->call(SectionAccessment::class);
         $this->call(GradeRemarkTableSeeder::class);
         $this->call(CommercialModulesTableSeeder::class);
+        $this->call(DefaultAccessControlSeeder::class);
         AdmissionLetter::firstOrCreate([]);
 
         foreach(SectionClass::all() as $sectionClass){

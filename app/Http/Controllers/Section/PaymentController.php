@@ -40,11 +40,11 @@ class PaymentController extends Controller
             'mode'=>'required'
         ]);
         $sectionClassStudent = SectionClassStudent::find($sectionClassStudentId);
-        $sectionClassStudent->sectionClassStudentPayments()->create([
+        app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_payments', fn () => $sectionClassStudent->sectionClassStudentPayments()->create([
             'term_id'=>$request->term_id,
             'amount' =>$request->amount,
             'mode' =>$request->mode
-        ]);
+        ]));
         return redirect()->route('dashboard.payment.class.index',[$sectionClassStudent->sectionClass->id])->withSuccess('Payment Regiostered Successfully');
     }
 

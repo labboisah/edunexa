@@ -63,7 +63,7 @@ final class LicenseController extends Controller
             ]);
         }
 
-        return redirect()->route('setup.license')->with('kernelbridge_license_status', 'License verified successfully.');
+        return redirect()->route('setup.license.show')->with('kernelbridge_license_status', 'License verified successfully.');
     }
 
     public function deactivate(LicenseVerificationService $verification): RedirectResponse
@@ -76,7 +76,7 @@ final class LicenseController extends Controller
             ]);
         }
 
-        return redirect()->route('setup.license')->with('kernelbridge_license_status', 'License deactivated successfully.');
+        return redirect()->route('setup.license.show')->with('kernelbridge_license_status', 'License deactivated successfully.');
     }
 
     private function friendlyError(KernelBridgeApiException|KernelBridgeUnavailableException $exception): string

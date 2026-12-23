@@ -30,13 +30,22 @@
   @yield('styles')
   @php($appTheme = app(\App\Http\Controllers\WelcomePageController::class)->theme())
   <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
-<style>
+  <style>
   :root {
     --theme-brand: {{ $appTheme['brand'] }};
     --theme-accent: {{ $appTheme['accent'] }};
     --theme-brand-contrast: {{ $appTheme['brand_contrast'] }};
+    --theme-accent-contrast: {{ $appTheme['accent_contrast'] }};
+    --theme-success: {{ $appTheme['success'] }};
+    --theme-info: {{ $appTheme['info'] }};
+    --theme-warning: {{ $appTheme['warning'] }};
+    --theme-danger: {{ $appTheme['danger'] }};
+    --theme-success-contrast: {{ $appTheme['success_contrast'] }};
+    --theme-info-contrast: {{ $appTheme['info_contrast'] }};
+    --theme-warning-contrast: {{ $appTheme['warning_contrast'] }};
+    --theme-danger-contrast: {{ $appTheme['danger_contrast'] }};
   }
-</style>
+  </style>
   <!-- CSRF Token -->
   <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>

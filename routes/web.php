@@ -54,7 +54,7 @@ Route::prefix('result')->name('result.')
 });
 
 Route::prefix('payment')->name('payment.')
-   ->middleware(['auth:sanctum', 'verified', 'password', 'permission:manage-payments'])
+   ->middleware(['auth:sanctum', 'verified', 'password', 'permission:manage-payments', 'edunexa.module:finance-and-fees'])
    ->group(function() {
     Route::get('/', 'PaymentController@index')->name('index');
     Route::get('/class/{classId}/students/{type}', 'PaymentController@students')->name('students');
@@ -106,6 +106,24 @@ Route::middleware(['auth:sanctum', 'verified','password'])->get('/dashboard', fu
     return view('dashboard');
 })->name('dashboard');
 
+Route::middleware(['auth:sanctum', 'verified', 'password'])
+    ->prefix('/superadmin/subscription')
+    ->name('superadmin.subscription.')
+    ->controller(\App\Http\Controllers\SuperAdmin\SubscriptionController::class)
+    ->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/refresh', 'refresh')->name('refresh');
+    });
+
+Route::middleware(['auth:sanctum', 'verified', 'password'])
+    ->prefix('/superadmin/performance')
+    ->name('superadmin.performance.')
+    ->controller(\App\Http\Controllers\SuperAdmin\PerformanceReportController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/download/{format}', 'download')->whereIn('format', ['json', 'csv'])->name('download');
+    });
+
 Route::middleware(['auth:sanctum', 'verified'])
 ->group(function (){
     Route::name('password.')
@@ -129,6 +147,13 @@ Route::middleware(['auth:sanctum', 'verified', 'password'])
     Route::post('/vocational/enrolments', 'VocationalController@enrolStudent')->middleware('permission:manage-students,manage-sections')->name('vocational.enrolments.store');
     Route::post('/vocational/assessments', 'VocationalController@assessSkill')->middleware('permission:manage-assessments,manage-scores,manage-school-results')->name('vocational.assessments.store');
     Route::get('/vocational/assessments/{assessmentId}/evidence', 'VocationalController@downloadEvidence')->middleware('permission:manage-assessments,manage-scores,manage-school-results,view-student-results')->name('vocational.assessments.evidence');
+
+    Route::get('/admin/manage/{resource}', function ($resource) {
+        abort_unless(in_array($resource, ['calendar','teachers','sections','subjects','programmes','classes','grading-scales','remark-scales','comments'], true), 404);
+        $permissions = ['calendar' => 'manage-calendar', 'teachers' => 'manage-teachers', 'sections' => 'manage-sections', 'subjects' => 'manage-subjects', 'programmes' => 'manage-subjects', 'classes' => 'manage-classes', 'grading-scales' => 'manage-grading-scales', 'remark-scales' => 'manage-remark-scales', 'comments' => 'manage-comments'];
+        abort_unless(auth()->user()->hasPermission($permissions[$resource]), 403);
+        return view('admin.livewire-resource', compact('resource'));
+    })->middleware('edunexa.module:learning-programmes')->where('resource', 'programmes')->name('admin.livewire.programmes');
 
     Route::get('/admin/manage/{resource}', function ($resource) {
         abort_unless(in_array($resource, ['calendar','teachers','sections','subjects','classes','grading-scales','remark-scales','comments'], true), 404);
@@ -190,7 +215,7 @@ Route::name('dashboard.')
     Route::name('epayment.')
     
     ->prefix('/epayment')
-    ->middleware('permission:manage-payments')
+    ->middleware(['permission:manage-payments', 'edunexa.module:finance-and-fees'])
     ->group(function (){
         Route::get('/', 'EpaymentController@index')->name('index')->middleware('authorized');
         Route::get('/download', 'EpaymentController@download')->name('download');
@@ -207,7 +232,7 @@ Route::name('dashboard.')
     
     Route::name('application.')
     ->prefix('/application')
-    ->middleware('permission:manage-admissions')
+    ->middleware(['permission:manage-admissions', 'edunexa.module:admission-and-enrollment'])
     ->group(function (){
         Route::get('/{sessionId}', 'ApplicationController@index')->name('index');
         Route::get('/{applicationId}/view', 'ApplicationController@view')->name('view');
@@ -267,7 +292,7 @@ Route::name('dashboard.')
         
         Route::name('class.')
         ->prefix('/class')
-        ->middleware('permission:manage-sections')
+        ->middleware(['permission:manage-sections', 'edunexa.module:core-school-operations'])
         ->group(function (){
             Route::post('/{sectionId}/register', 'SectionClassController@register')->name('register');
             Route::post('/{sectionClassId}/update', 'SectionClassController@updateClass')->name('update');
@@ -275,7 +300,7 @@ Route::name('dashboard.')
             Route::post('/{sectionClassId}/promotion', 'SectionClassController@promotion')->name('promotion');
             Route::name('result.')
             ->prefix('/{sectionClassId}/result')
-            ->middleware('permission:manage-school-results')
+            ->middleware(['permission:manage-school-results', 'edunexa.module:academic-records-and-results'])
             ->group(function (){
                 Route::get('session/{sessionId}/term/{termId}/summary', 'ClassResultController@summary')->name('summary');
                 Route::get('/report', 'ClassResultController@report')->name('report');
@@ -287,7 +312,7 @@ Route::name('dashboard.')
             });
             Route::name('fee.')
                 ->prefix('/{classId}/fee')
-                ->middleware('permission:manage-fees')
+                ->middleware(['permission:manage-fees', 'edunexa.module:finance-and-fees'])
                 ->group(function (){
                     Route::get('/', 'ClassFeeController@index')->name('index');
                     Route::post('/register', 'ClassFeeController@register')->name('register');
@@ -297,7 +322,7 @@ Route::name('dashboard.')
             // exam routes
             Route::name('exam.')
             ->prefix('{classId}/exam')
-            ->middleware('permission:manage-examinations')
+            ->middleware(['permission:manage-examinations', 'edunexa.module:academic-records-and-results'])
             ->group(function (){
                 Route::get('/', 'ExamController@index')->name('index');
 
@@ -345,7 +370,7 @@ Route::name('dashboard.')
             // subject results routes
             Route::name('student.result.')
                 ->prefix('/student/result')
-                ->middleware('permission:view-student-results')
+                ->middleware(['permission:view-student-results', 'edunexa.module:academic-records-and-results'])
                 ->group(function (){
                     Route::get('/{studentId}/view', 'StudentResultController@view')->name('view');
             });
@@ -355,7 +380,7 @@ Route::name('dashboard.')
             ->group(function (){
                 Route::name('result.')
                     ->prefix('/result')
-                    ->middleware('permission:manage-school-results')
+                    ->middleware(['permission:manage-school-results', 'edunexa.module:academic-records-and-results'])
                     ->group(function (){
                         Route::get('/', 'ResultSearchController@index')->name('index');
                         Route::post('/check-result', 'ResultSearchController@checkResult')->name('check');

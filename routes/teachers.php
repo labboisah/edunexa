@@ -1,6 +1,6 @@
 <?php
 
-Route::middleware(['auth','verified', 'password'])
+Route::middleware(['auth','verified', 'password', 'edunexa.module:academic-records-and-results'])
 ->namespace('Teacher')
 ->name('teacher.')->prefix('teacher/')->group(function () {
     

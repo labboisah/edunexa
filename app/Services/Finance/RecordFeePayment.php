@@ -30,11 +30,11 @@ class RecordFeePayment
                 $balance = $balances->firstWhere('term_id', $termId);
                 $allocation = min($remaining, (int) round(($balance->balance ?? 0) * 100));
                 if ($allocation <= 0) continue;
-                $line = Payment::create([
+                $line = app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_payments', fn () => Payment::create([
                     'section_class_student_id' => $student->id, 'section_class_fee_id' => $classFee->id,
                     'academic_session_id' => $sessionId, 'term_id' => $termId, 'user_id' => auth()->id(),
                     'amount' => $allocation / 100, 'mode' => $mode, 'date' => $date, 'receipt_group' => $group,
-                ]);
+                ]));
                 $first = $first ?: $line;
                 $remaining -= $allocation;
             }

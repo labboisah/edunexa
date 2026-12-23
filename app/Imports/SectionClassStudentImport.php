@@ -8,6 +8,8 @@ use App\Models\SectionClassStudent;
 use App\Models\SectionClass;
 use App\Models\Student;
 use App\Models\State;
+use App\Models\Guardian;
+use App\Services\RegistrationLimit;
 
 class SectionClassStudentImport implements ToModel
 {
@@ -36,28 +38,27 @@ class SectionClassStudentImport implements ToModel
         }
 
         if($row[0] != 'Student Name' && $row[0] != ''){
-                $guardian = Guardian::firstOrCreate('phone',$row[4])->first();
-                
-                $student = $guardian->students()->create([
-                    'name'=>strtoupper($row[0]),
-                    'date_of_birth'=>$row[1],
-                    'admission_no'=>$row[2],
-                    'gender_id'=>$row[3],
-                    'academic_session_id'=>$this->sectionClass->classAdmissionSession()->id,
-                ]);
+                return app(RegistrationLimit::class)->register('edunexa.limit.max_students', function () use ($row) {
+                    $guardian = Guardian::firstOrCreate(['phone' => $row[4]], ['name' => $row[1] ?? 'Guardian']);
+                    $student = $guardian->students()->create([
+                        'name'=>strtoupper($row[0]),
+                        'date_of_birth'=>$row[1],
+                        'admission_no'=>$row[2],
+                        'gender_id'=>$row[3],
+                        'academic_session_id'=>$this->sectionClass->classAdmissionSession()->id,
+                    ]);
 
-                $classStudent = $student->sectionClassStudents()->create(['section_class_id'=>$this->sectionClass->id]);
-               
-                $this->generateAndUpdateProfileCode($classStudent);
-                $count = 1;
-                foreach($student->currentSession()->academicSessionTerms as $academicSessionTerm){
-                    if($count == 1){
-                        $academicSessionTerm->sectionClassStudentTerms()->create(['status'=>'Active','section_class_student_id'=>$classStudent->id]);
-                    }else{
-                        $academicSessionTerm->sectionClassStudentTerms()->create(['section_class_student_id'=>$classStudent->id]);
+                    $classStudent = $student->sectionClassStudents()->create(['section_class_id'=>$this->sectionClass->id]);
+                    $this->generateAndUpdateProfileCode($classStudent);
+                    foreach($student->currentSession()->academicSessionTerms as $index => $academicSessionTerm){
+                        $academicSessionTerm->sectionClassStudentTerms()->create([
+                            'status' => $index === 0 ? 'Active' : 'Not Active',
+                            'section_class_student_id' => $classStudent->id,
+                        ]);
                     }
-                    $count++;
-                }
+
+                    return $student;
+                });
             
         }
    

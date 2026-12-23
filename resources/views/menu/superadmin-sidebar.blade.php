@@ -7,7 +7,9 @@
     <a class="sa-brand" href="{{ route('dashboard') }}"><img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }} logo"><span><strong>{{ config('app.name') }}</strong><small>Super Admin</small></span></a>
     <nav>
         <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
-        <a class="{{ request()->routeIs('configuration.users.*') ? 'active' : '' }}" href="{{ route('configuration.users.index') }}"><i class="fas fa-user-cog"></i><span>User Management</span></a>
+        <a class="{{ request()->routeIs('configuration.users.*') ? 'active' : '' }}" href="{{ route('configuration.users.index') }}"><i class="fas fa-user-cog"></i><span>Users</span></a>
+        <a class="{{ request()->routeIs('superadmin.subscription.*') ? 'active' : '' }}" href="{{ route('superadmin.subscription.show') }}"><i class="fas fa-file-contract"></i><span>Subscription</span></a>
+        <a class="{{ request()->routeIs('superadmin.performance.*') ? 'active' : '' }}" href="{{ route('superadmin.performance.index') }}"><i class="fas fa-tachometer-alt"></i><span>Performance</span></a>
         <a class="{{ request()->routeIs('welcome.*') ? 'active' : '' }}" href="{{ route('welcome.edit') }}"><i class="fas fa-paint-brush"></i><span>Welcome Page</span></a>
         <div class="sa-nav-title">Access control</div>
         <details>

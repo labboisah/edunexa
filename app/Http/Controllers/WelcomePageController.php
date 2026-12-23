@@ -37,6 +37,10 @@ class WelcomePageController extends Controller
             'admission_body' => ['required', 'string', 'max:1000'],
             'brand_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'accent_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'success_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'info_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'warning_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'danger_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'contact_email' => ['required', 'email', 'max:180'],
             'contact_phone' => ['required', 'string', 'max:60'],
             'sections' => ['nullable', 'array'],
@@ -95,6 +99,8 @@ class WelcomePageController extends Controller
                 : 'Edunexa is the all-in-one school management software built to simplify administration, strengthen communication, and drive better academic outcomes across your institution.',
             'primary_button' => $clientInstallation ? 'Discover our school' : 'Request a demo', 'hero_image' => 'images/hero.png',
             'brand_color' => '#176b55', 'accent_color' => '#e3ad43',
+            'success_color' => '#218838', 'info_color' => '#117a8b',
+            'warning_color' => '#c58b00', 'danger_color' => '#c82333',
             'about_title' => $clientInstallation ? 'A welcoming place to learn and thrive.' : 'Powering every part of the learning journey.',
             'about_body' => $clientInstallation
                 ? 'Our school brings students, families, and educators together around a supportive learning experience and high expectations for every learner.'
@@ -115,15 +121,37 @@ class WelcomePageController extends Controller
         $content = WelcomePageSetting::query()->find(1)?->content ?? [];
         $brand = $content['brand_color'] ?? '#176b55';
         $accent = $content['accent_color'] ?? '#e3ad43';
+        $success = $content['success_color'] ?? '#218838';
+        $info = $content['info_color'] ?? '#117a8b';
+        $warning = $content['warning_color'] ?? '#c58b00';
+        $danger = $content['danger_color'] ?? '#c82333';
         $brand = is_string($brand) && preg_match('/^#[0-9a-fA-F]{6}$/', $brand) ? $brand : '#176b55';
         $accent = is_string($accent) && preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? $accent : '#e3ad43';
+        $success = is_string($success) && preg_match('/^#[0-9a-fA-F]{6}$/', $success) ? $success : '#218838';
+        $info = is_string($info) && preg_match('/^#[0-9a-fA-F]{6}$/', $info) ? $info : '#117a8b';
+        $warning = is_string($warning) && preg_match('/^#[0-9a-fA-F]{6}$/', $warning) ? $warning : '#c58b00';
+        $danger = is_string($danger) && preg_match('/^#[0-9a-fA-F]{6}$/', $danger) ? $danger : '#c82333';
         $channels = sscanf($brand, '#%02x%02x%02x');
         $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+        $contrastFor = function (string $color): string {
+            $channels = sscanf($color, '#%02x%02x%02x');
+
+            return (0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2]) < 150 ? '#ffffff' : '#17212b';
+        };
 
         return [
             'brand' => $brand,
             'accent' => $accent,
+            'success' => $success,
+            'info' => $info,
+            'warning' => $warning,
+            'danger' => $danger,
             'brand_contrast' => $luminance < 150 ? '#ffffff' : '#17212b',
+            'accent_contrast' => $contrastFor($accent),
+            'success_contrast' => $contrastFor($success),
+            'info_contrast' => $contrastFor($info),
+            'warning_contrast' => $contrastFor($warning),
+            'danger_contrast' => $contrastFor($danger),
         ];
     }
 }

@@ -30,7 +30,10 @@ class SubjectController extends Controller
             $subject = Subject::find($subjectId);
             
             if($subject){
-                $subjectClass = $sectionClass->sectionClassSubjects()->firstOrCreate(['name'=>strtoupper($subject->name),'subject_id'=>$subject->id]);
+                $existing = $sectionClass->sectionClassSubjects()->where('subject_id', $subject->id)->first();
+                if (! $existing) {
+                    app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_class_subjects', fn () => $sectionClass->sectionClassSubjects()->firstOrCreate(['name'=>strtoupper($subject->name),'subject_id'=>$subject->id]));
+                }
             }
         }
 
@@ -48,7 +51,11 @@ class SubjectController extends Controller
             return redirect()->route('section.class.subject.index',[$sectionClassId])
             ->withwarning('Class Subject already exist');
         }else{
-            $subject = Subject::firstOrCreate(['name'=>strtoupper($request->name)]);
+            $subjectName = strtoupper($request->name);
+            $subject = Subject::where('name', $subjectName)->first();
+            if (! $subject) {
+                $subject = app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_subjects', fn () => Subject::firstOrCreate(['name'=>$subjectName]));
+            }
             $sectionClassSubject = SectionClassSubject::find($sectionClassSubjectId);
             $sectionClassSubject->update(['name'=>strtoupper($request->name),'subject_id'=>$subject->id]);
             return redirect()->route('section.class.subject.index',[$sectionClassId])

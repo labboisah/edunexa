@@ -89,46 +89,48 @@ class StudentController extends Controller
         ]);
         $sectionClass = SectionClass::find($sectionClassId);
         
-        $guardian = Guardian::where('phone',$request->phone)->first();
-        if(!$guardian){
-            $guardian = Guardian::create([
-                'name'=>strtoupper($request->guardian_name),
-                'phone'=>$request->phone,
-                'email'=>$request->email,
-                'address'=>$request->address
-            ]);
-        }
-        
-
-        $student = $guardian->students()->create([
-            'name'=>strtoupper($request->name),
-            'date_of_birth'=>$request->date_of_birth,
-            'admission_no'=>$sectionClass->generateAdmissionNo(),
-            'academic_session_id'=>$sectionClass->classAdmissionSession()->id || $sectionClass->currentSession(),
-            'gender_id'=>$request->gender
-        ]);
-
-        if($request->picture){
-            $this->storeFile($student,'picture',$request->picture,
-            $sectionClass->section->name.'/'
-            .$sectionClass->name.'/'
-            .str_replace('/','-',$sectionClass->currentSession()->name)
-            ."/Admission/");
-        }
-
-        $classStudent = $student->sectionClassStudents()->create([
-            'section_class_id'=>$sectionClass->id, 
-            'academic_session_id'=>$sectionClass->classAdmissionSession()->id || $sectionClass->currentSession(),
-        ]);
-        
-        
-        foreach($student->currentSession()->academicSessionTerms as $academicSessionTerm){
-            if($academicSessionTerm->status == 'Active'){
-                $academicSessionTerm->sectionClassStudentTerms()->create(['status'=>'Active','section_class_student_id'=>$classStudent->id]);
-            }else{
-                $academicSessionTerm->sectionClassStudentTerms()->create(['section_class_student_id'=>$classStudent->id]);
+        app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_students', function () use ($request, $sectionClass) {
+            $guardian = Guardian::where('phone',$request->phone)->first();
+            if(!$guardian){
+                $guardian = Guardian::create([
+                    'name'=>strtoupper($request->guardian_name),
+                    'phone'=>$request->phone,
+                    'email'=>$request->email,
+                    'address'=>$request->address
+                ]);
             }
-        }
+
+            $student = $guardian->students()->create([
+                'name'=>strtoupper($request->name),
+                'date_of_birth'=>$request->date_of_birth,
+                'admission_no'=>$sectionClass->generateAdmissionNo(),
+                'academic_session_id'=>$sectionClass->classAdmissionSession()->id || $sectionClass->currentSession(),
+                'gender_id'=>$request->gender
+            ]);
+
+            if($request->picture){
+                $this->storeFile($student,'picture',$request->picture,
+                $sectionClass->section->name.'/'
+                .$sectionClass->name.'/'
+                .str_replace('/','-',$sectionClass->currentSession()->name)
+                ."/Admission/");
+            }
+
+            $classStudent = $student->sectionClassStudents()->create([
+                'section_class_id'=>$sectionClass->id,
+                'academic_session_id'=>$sectionClass->classAdmissionSession()->id || $sectionClass->currentSession(),
+            ]);
+
+            foreach($student->currentSession()->academicSessionTerms as $academicSessionTerm){
+                if($academicSessionTerm->status == 'Active'){
+                    $academicSessionTerm->sectionClassStudentTerms()->create(['status'=>'Active','section_class_student_id'=>$classStudent->id]);
+                }else{
+                    $academicSessionTerm->sectionClassStudentTerms()->create(['section_class_student_id'=>$classStudent->id]);
+                }
+            }
+
+            return $student;
+        });
 
         return redirect()->route('admission.student.view',[$sectionClass->id])->withSuccess('Student Registered Successfully');
     }

@@ -68,7 +68,7 @@
                     @forelse($roles as $role)
                         <div class="rbac-item mb-2 d-sm-flex justify-content-between align-items-center" wire:key="role-{{ $role->id }}">
                             <div class="mb-2 mb-sm-0"><strong>{{ $role->name }}</strong> <code>{{ $role->slug }}</code><div class="small text-muted">{{ $role->description ?: 'No description' }} · {{ $role->permissions_count }} permissions · {{ $role->users_count }} users</div></div>
-                            @if($canManageCatalog || !in_array($role->slug, ['superadmin','admin','head','mentor','admission_officer','exam_officer','finance_officer','patron','teacher','guardian','staff'], true))<div class="text-nowrap"><button wire:click="editRole({{ $role->id }})" class="btn btn-sm btn-outline-primary">Edit</button> <button wire:click="deleteRole({{ $role->id }})" onclick="confirm('Delete this role and all its assignments?') || event.stopImmediatePropagation()" class="btn btn-sm btn-outline-danger">Delete</button></div>@else<span class="rbac-badge">Built-in role</span>@endif
+                            @if($canManageCatalog || !in_array($role->slug, ['superadmin','admin','head','mentor','admission_officer','exam_officer','finance_officer','teacher','guardian','staff'], true))<div class="text-nowrap"><button wire:click="editRole({{ $role->id }})" class="btn btn-sm btn-outline-primary">Edit</button> <button wire:click="deleteRole({{ $role->id }})" onclick="confirm('Delete this role and all its assignments?') || event.stopImmediatePropagation()" class="btn btn-sm btn-outline-danger">Delete</button></div>@else<span class="rbac-badge">Built-in role</span>@endif
                         </div>
                     @empty <div class="text-center text-muted py-4">No roles found. Create the first role.</div> @endforelse
                 </div></div>
@@ -108,7 +108,7 @@
                 <h3 class="h5 mb-3">Permissions for {{ optional($selectedRole)->name ?: 'selected role' }}</h3>
                 @if($selectedRole && $selectedRole->slug === 'superadmin')
                     <p class="text-muted">Platform superadmins receive protected platform access. The superadmin permission set cannot be edited here.</p>
-                @elseif($selectedRole && !$canManageCatalog && in_array($selectedRole->slug, ['admin','head','mentor','admission_officer','exam_officer','finance_officer','patron','teacher','guardian','staff'], true))
+                @elseif($selectedRole && !$canManageCatalog && in_array($selectedRole->slug, ['admin','head','mentor','admission_officer','exam_officer','finance_officer','teacher','guardian','staff'], true))
                     <p class="text-muted">This built-in role is maintained by the platform. Create a school role to customize access for staff.</p>
                 @elseif($selectedRole)
                     @forelse($permissions as $permission)

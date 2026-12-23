@@ -71,26 +71,27 @@ class EpaymentController extends Controller
             'student_type'=>'required',
             'gender'=>'required',
             ]);
-        $student = Student::create([
-            'name'=>strtoupper($request->name),
-            'lga_id'=>$request->lga,
-            'gender_id'=>$request->gender,
-            'student_type_id'=>$request->student_type,
-            'academic_session_id'=>Student::find(1)->currentSession()->id,
+        $invoice = app(\App\Services\RegistrationLimit::class)->register('edunexa.limit.max_students', function () use ($request, $sectionClassId) {
+            $student = Student::create([
+                'name'=>strtoupper($request->name),
+                'lga_id'=>$request->lga,
+                'gender_id'=>$request->gender,
+                'student_type_id'=>$request->student_type,
+                'academic_session_id'=>Student::find(1)->currentSession()->id,
             ]);
 
-        $sectionClassStudent = $student->sectionClassStudents()->create([
-            'section_class_id'=>$sectionClassId, 
-            'status'=>'Active'
+            $sectionClassStudent = $student->sectionClassStudents()->create([
+                'section_class_id'=>$sectionClassId,
+                'status'=>'Active'
             ]);
-        foreach($student->currentSession()->academicSessionTerms as $academicSessionTerm){
-            $academicSessionTerm->sectionClassStudentTerms()->create(['section_class_student_id'=>$sectionClassStudent->id]);
-        }
+            foreach($student->currentSession()->academicSessionTerms as $academicSessionTerm){
+                $academicSessionTerm->sectionClassStudentTerms()->create(['section_class_student_id'=>$sectionClassStudent->id]);
+            }
 
-        $sectionClassStudent->updateActiveTerm();
-        $this->generateAndUpdateProfileCode($sectionClassStudent);
-         // generate in voice
-       $invoice = $sectionClassStudent->currentStudentTerm()->generateInvoice();
+            $sectionClassStudent->updateActiveTerm();
+            $this->generateAndUpdateProfileCode($sectionClassStudent);
+            return $sectionClassStudent->currentStudentTerm()->generateInvoice();
+        });
        // redirect to invoice payment
 
        return redirect()->route('dashboard.epayment.invoice',[$invoice->id])->withSuccess('Student added Proceed to Payment');
@@ -246,4 +247,3 @@ class EpaymentController extends Controller
     }
 
 }
- 

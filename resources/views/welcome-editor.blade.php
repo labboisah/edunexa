@@ -21,7 +21,11 @@
     <div class="form-row"><div class="form-group col-md-6"><label>Primary button text</label><input class="form-control" name="primary_button" value="{{ old('primary_button', $content['primary_button']) }}" required></div><div class="form-group col-md-6"><label>Background image (JPG, PNG or WebP; max 5 MB)</label><input class="form-control-file" type="file" name="hero_image" accept="image/*">@if($content['hero_image'])<small>Current: {{ $content['hero_image'] }}</small>@endif</div></div>
     <h2 class="h5 mt-3">Application colors and page sections</h2>
     <p class="text-muted">Brand and accent colors apply across the application, including navigation, buttons, forms, tables, dropdowns, icons, and cards.</p>
-    <div class="form-row"><div class="form-group col-md-3"><label>Brand color</label><input type="color" class="form-control" name="brand_color" value="{{ old('brand_color', $content['brand_color']) }}" required></div><div class="form-group col-md-3"><label>Accent color</label><input type="color" class="form-control" name="accent_color" value="{{ old('accent_color', $content['accent_color']) }}" required></div></div>
+    <div class="form-row">
+      @foreach(['brand_color'=>'Brand','accent_color'=>'Accent','success_color'=>'Success','info_color'=>'Information','warning_color'=>'Warning','danger_color'=>'Danger'] as $field=>$label)
+        <div class="form-group col-sm-6 col-lg-2"><label>{{ $label }}</label><input type="color" class="form-control" name="{{ $field }}" value="{{ old($field, $content[$field] ?? '#176b55') }}" required></div>
+      @endforeach
+    </div>
     <div class="form-group">@foreach(['about'=>'About','features'=>'Features','modules'=>'Modules','admission'=>'Admission','contact'=>'Contact'] as $key=>$label)<label class="mr-3"><input type="checkbox" name="sections[]" value="{{ $key }}" {{ in_array($key, old('sections', $content['sections'])) ? 'checked' : '' }}> {{ $label }}</label>@endforeach</div>
     <h2 class="h5 mt-3">Page sections</h2>
     @foreach(['about_title'=>'About title','about_body'=>'About message','admission_title'=>'Admission title','admission_body'=>'Admission message'] as $field=>$label)<div class="form-group"><label>{{ $label }}</label><textarea class="form-control" name="{{ $field }}" rows="2" required>{{ old($field, $content[$field]) }}</textarea></div>@endforeach

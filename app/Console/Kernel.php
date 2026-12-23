@@ -25,6 +25,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('backup:run --only-db')->hourly();
+        $schedule->command('performance:prune')->daily()->withoutOverlapping();
     }
 
     /**
